@@ -1,0 +1,58 @@
+{
+  "contest": "gdgkhoidong",
+  "student": "hocsinh",
+  "submissions": [
+    {
+      "id": 1,
+      "language": "PY3",
+      "result": "WA",
+      "points": 0.0,
+      "submitted_at": "2026-12-09T07:15:22.599578+00:00"
+    },
+    {
+      "id": 2,
+      "language": "CPP17",
+      "result": "CE",
+      "points": null,
+      "submitted_at": "2026-12-09T07:15:23.817756+00:00"
+    },
+    {
+      "id": 3,
+      "language": "PY3",
+      "result": "WA",
+      "points": 50.0,
+      "submitted_at": "2026-12-09T07:15:24.878090+00:00"
+    },
+    {
+      "id": 4,
+      "language": "CPP17",
+      "result": "AC",
+      "points": 100.0,
+      "submitted_at": "2026-12-09T07:15:25.943675+00:00"
+    }
+  ],
+  "ranking": {
+    "user": "hocsinh",
+    "start_time": "2026-12-09T07:09:16.477104+00:00",
+    "end_time": "2027-01-08T07:14:16.477104+00:00",
+    "score": 100.0,
+    "cumulative_time": 369,
+    "tiebreaker": 0.0,
+    "old_rating": null,
+    "new_rating": null,
+    "is_disqualified": false,
+    "solutions": [
+      {
+        "time": 369.466571,
+        "points": 100.0
+      }
+    ]
+  },
+  "browser_submission": {
+    "id": 5,
+    "language": "PY3",
+    "result": "AC",
+    "points": 100.0,
+    "method": "Edge, student submission form"
+  }
+}

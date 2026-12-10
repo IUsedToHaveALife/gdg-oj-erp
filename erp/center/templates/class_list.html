@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="heading">
+  <h1>{{ title }}</h1>
+  {% if role == 'admin' %}<a class="button primary" href="/classes/new/">{% include "icon.html" with icon="plus" %} Thêm Lớp Mới</a>{% endif %}
+</header>
+<section class="panel management-list">
+  <form method="get" class="list-filter">
+    {% include "search_box.html" with search_label="Tìm tên lớp, chương trình hoặc gia sư" search_placeholder="Tìm theo tên lớp hoặc gia sư..." %}
+    <select name="state" aria-label="Trạng thái" data-auto-filter>
+      <option value="">Tất cả trạng thái</option>
+      {% for key,label in states %}<option value="{{ key }}"{% if state == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="program" aria-label="Loại lớp" data-auto-filter>
+      <option value="">Tất cả loại lớp</option>
+      {% for value in programs %}<option value="{{ value }}"{% if program == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+    </select>
+    {% if expiring %}<input type="hidden" name="expiry" value="soon"><a class="button" href="/classes/">Lớp sắp hết hạn ×</a>{% endif %}
+  </form>
+  <div class="scroll portal-table" tabindex="0" aria-label="Danh sách lớp">
+    <table>
+      <thead><tr><th scope="col">Tên Lớp</th><th scope="col">Loại Lớp</th><th scope="col">Gia Sư</th><th scope="col">Trạng Thái</th><th scope="col" class="cell-action">Hành động</th></tr></thead>
+      <tbody>{% for classroom in page %}
+        <tr>
+          <td><a class="table-title" href="/classes/{{ classroom.pk }}/">{{ classroom.name }}</a></td>
+          <td><span class="badge outline">{{ classroom.program|default:"Chưa đặt" }}</span>{% if classroom.teaching_format %} <small>{{ classroom.teaching_format }}</small>{% endif %}</td>
+          <td>{{ classroom.tutor.name }}</td>
+          <td><span class="badge{% if classroom.state == 'active' %} good{% elif classroom.state == 'paused' %} warn{% endif %}">{{ classroom.get_state_display }}</span></td>
+          <td class="cell-action"><a class="button button-sm" href="/classes/{{ classroom.pk }}/">Chi tiết</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="empty">Không tìm thấy lớp học nào phù hợp.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% include "pagination.html" %}
+</section>
+{% endblock %}

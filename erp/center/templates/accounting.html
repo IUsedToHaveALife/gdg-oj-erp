@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="heading">
+  <div><h1>{{ title }}</h1><p>Tổng hợp công nợ, thu học phí và chi thù lao theo kỳ.</p></div>
+  <nav class="tabs finance-modes" aria-label="Chế độ kế toán">
+    <a href="/accounting/?month={{ month }}"{% if not historical %} aria-current="page"{% endif %}>Dự Kiến Chốt Sổ</a>
+    <a href="/accounting/?mode=historical"{% if historical %} aria-current="page"{% endif %}>Lịch Sử Chốt Sổ</a>
+  </nav>
+</header>
+<section class="panel finance-filter">
+  <form method="get" class="tools">
+    {% if historical %}
+      <input type="hidden" name="mode" value="historical">
+      {% if periods %}<label>Kỳ hóa đơn đã chốt<select name="month" data-auto-filter>
+        {% for period in periods %}<option value="{{ period.month|date:'Y-m' }}"{% if month == period.month|date:'Y-m' %} selected{% endif %}>{{ period.month|date:"m/Y" }}</option>{% endfor %}
+      </select></label>{% else %}<p>Chưa có kỳ hóa đơn đã chốt.</p>{% endif %}
+    {% else %}
+      <label>Kỳ đối soát dự kiến<input type="month" name="month" required value="{{ month }}"></label><button type="submit">Xem kỳ</button>
+    {% endif %}
+    {% if not historical or periods %}<a href="/fees/?month={{ month }}" class="button primary">Mở kỳ học phí</a>{% endif %}
+  </form>
+</section>
+{% if not historical or periods %}
+<div class="metrics finance-summary">{% for label,amount in finance_cards %}<div><span>{{ label }}</span><strong>{{ amount }}</strong></div>{% endfor %}</div>
+{% include "finance_tabs.html" %}
+<section class="panel reference-card">
+  <div class="reference-card-header"><h2>Đối Soát Theo Kỳ</h2></div>
+  <div class="scroll portal-table" tabindex="0" aria-label="Tổng hợp theo kỳ"><table>
+    <thead><tr><th scope="col">Khoản mục</th><th scope="col">Số tiền</th></tr></thead>
+    <tbody>{% for label,amount in summary %}<tr><td>{{ label }}</td><td class="amount">{{ amount }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% if missing %}<p class="notice">Còn {{ missing }} buổi đã điểm danh đủ cần xác nhận mức thù lao. <a href="/salary/?month={{ month }}">Mở đối soát</a></p>{% endif %}
+{% endif %}
+{% endblock %}

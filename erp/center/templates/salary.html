@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="heading">
+  <div><h1>Thù lao gia sư</h1><p>Đối soát theo gia sư và mức thù lao của các buổi đã điểm danh đủ.</p></div>
+  <span class="badge{% if closed %} good{% endif %}">{% if closed %}Kỳ đã chốt{% else %}Tạm tính{% endif %}</span>
+</header>
+{% include "finance_tabs.html" %}
+<section class="panel">
+  <form method="get" class="tools"><label>Tháng đối soát<input type="month" name="month" value="{{ month }}" required></label><button type="submit">Xem tháng</button></form>
+</section>
+<div class="metrics compact">
+  <div><span>Tổng thù lao đã xác nhận</span><strong>{{ total }}</strong></div>
+  <div><span>Buổi đã điểm danh đủ</span><strong>{{ rows|length }}</strong></div>
+  <div><span>Buổi thiếu mức thù lao</span><strong>{{ missing }}</strong></div>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>Thù lao theo gia sư</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Thù lao theo gia sư">
+    <table><thead><tr><th scope="col">Gia sư</th><th scope="col">Tổng xác nhận</th><th scope="col">Đã chi</th><th scope="col">Còn chi</th>{% if role == 'admin' and closed %}<th scope="col">Thao tác</th>{% endif %}</tr></thead>
+    <tbody>{% for group in payout_summary %}
+      <tr><td>{{ group.tutor.name }}</td><td class="amount">{{ group.show_total }}</td><td class="amount">{{ group.show_paid }}</td><td class="amount">{{ group.show_due }}</td>
+      {% if role == 'admin' and closed %}<td>{% if group.due > 0 %}
+      <details><summary>Ghi chi</summary><form method="post" action="/salary/payout/" class="payment">
+        {% csrf_token %}<input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="tutor" value="{{ group.tutor.pk|stringformat:'d' }}"><input type="hidden" name="ref" value="{{ group.ref }}">
+        <label>Số tiền chi (đồng)<input name="amount" type="number" min="1" max="{{ group.due|stringformat:'d' }}" value="{{ group.due|stringformat:'d' }}" required></label>
+        <label>Ngày chi<input name="date" type="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></label>
+        <label>Ghi chú<input name="note" maxlength="160"></label><button class="primary" type="submit">Lưu khoản chi</button>
+      </form></details>{% else %}—{% endif %}</td>{% endif %}</tr>
+    {% empty %}<tr><td class="empty" colspan="5">Chưa có gia sư đủ điều kiện đối soát.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</section>
+<section class="panel">
+  <div class="scroll" tabindex="0" aria-label="Thù lao theo buổi">
+    <table><thead><tr><th scope="col">Ngày học</th><th scope="col">Lớp</th><th scope="col">Gia sư</th><th scope="col">Thù lao</th>{% if role == 'admin' and not closed %}<th scope="col">Thao tác</th>{% endif %}</tr></thead>
+    <tbody>{% for lesson,amount in rows %}
+      <tr><td>{{ lesson.date|date:"d/m/Y" }}</td><td>{{ lesson.classroom.name }}</td><td>{{ lesson.tutor.name }}</td><td>{{ amount }}</td>
+      {% if role == 'admin' and not closed %}<td><a href="/lessons/{{ lesson.pk }}/edit/">Sửa buổi học</a></td>{% endif %}</tr>
+    {% empty %}<tr><td class="empty" colspan="5">Chưa có buổi học đã điểm danh đủ.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</section>
+{% if payouts %}
+<section class="panel">
+  <div class="panel-head"><h2>Lịch sử chi trong kỳ</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Lịch sử chi thù lao"><table>
+    <thead><tr><th scope="col">Ngày chi</th><th scope="col">Gia sư</th><th scope="col">Số tiền (đồng)</th><th scope="col">Ghi chú</th></tr></thead>
+    <tbody>{% for payout in payouts %}<tr><td>{{ payout.date|date:"d/m/Y" }}</td><td>{{ payout.tutor.name }}</td><td>{{ payout.amount }}</td><td>{{ payout.note|default:"—" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

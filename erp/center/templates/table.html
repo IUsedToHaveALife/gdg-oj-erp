@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<header class="heading"><div><h1>{{ title }}</h1>{% if subtitle %}<p>{{ subtitle }}</p>{% endif %}{% if description %}<p>{{ description }}</p>{% endif %}</div>
+{% if add %}<a class="button primary" href="{{ add }}">{{ add_label }}</a>{% endif %}</header>
+<section class="panel">{% if search or date_filter %}<form method="get" class="tools">
+{% if search %}{% include "search_box.html" %}{% else %}<label>Ngày học<input type="date" name="date" value="{{ day }}"></label>{% endif %}
+{% if states %}<label>Trạng thái<select name="state"><option value="">Tất cả</option>{% for code,label in states %}<option value="{{ code }}"{% if state == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+{% if date_filter or states %}<button type="submit">Lọc</button>{% endif %}{% if q or day or state %}<a href="{{ request.path }}">Bỏ lọc</a>{% endif %}</form>{% endif %}
+<div class="scroll" tabindex="0" aria-label="{{ title }}"><table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}{% if rows.0.url %}<th>Thao tác</th>{% endif %}</tr></thead><tbody>
+{% for row in rows %}<tr>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}{% if row.url %}<td><a href="{{ row.url }}">{{ row.action }}</a></td>{% endif %}</tr>
+{% empty %}<tr><td class="empty" colspan="8">Chưa có dữ liệu{% if q or day %} phù hợp với bộ lọc{% endif %}.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

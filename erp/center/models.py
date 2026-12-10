@@ -1,0 +1,216 @@
+from django.contrib.auth.models import User
+from django.db import models
+
+TUTOR, PARENT, STUDENT = "tutor", "parent", "student"
+KINDS = [(TUTOR, "Gia sư"), (PARENT, "Phụ huynh"), (STUDENT, "Học sinh")]
+
+
+class Person(models.Model):
+    kind = models.CharField(max_length=12, choices=KINDS)
+    name = models.CharField("Họ và tên", max_length=120)
+    phone = models.CharField("Số điện thoại", max_length=30, blank=True)
+    email = models.EmailField("Email", blank=True)
+    birth_date = models.DateField("Ngày sinh", null=True, blank=True)
+    school = models.CharField("Trường đang học", max_length=160, blank=True)
+    grade = models.PositiveSmallIntegerField("Khối lớp", null=True, blank=True,
+                                              choices=[(number, f"Lớp {number}") for number in range(1, 13)])
+    university = models.CharField("Đại học và ngành học", max_length=180, blank=True)
+    achievements = models.TextField("Thành tích", blank=True)
+    avatar = models.BinaryField(null=True)
+    user = models.OneToOneField(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="person")
+    parents = models.ManyToManyField("self", symmetrical=False, related_name="children", blank=True,
+                                     verbose_name="Phụ huynh")
+
+    class Meta:
+        ordering = ["name", "pk"]
+
+    def __str__(self):
+        return f"{self.name} · #{self.pk}"
+
+
+class Classroom(models.Model):
+    ACTIVE, PAUSED, ARCHIVED = "active", "paused", "archived"
+    STATES = [(ACTIVE, "Đang hoạt động"), (PAUSED, "Tạm dừng"), (ARCHIVED, "Đã lưu trữ")]
+    name = models.CharField("Tên lớp", max_length=120, unique=True)
+    state = models.CharField("Trạng thái", max_length=10, choices=STATES, default=ACTIVE)
+    end_date = models.DateField("Ngày kết thúc dự kiến", blank=True, null=True)
+    program = models.CharField("Chương trình", max_length=60, blank=True)
+    teaching_format = models.CharField("Hình thức học", max_length=40, blank=True)
+    description = models.TextField("Nội dung lớp học", blank=True)
+    tutor = models.ForeignKey(Person, on_delete=models.PROTECT, limit_choices_to={"kind": TUTOR},
+                              related_name="teaching", verbose_name="Gia sư phụ trách")
+    students = models.ManyToManyField(Person, limit_choices_to={"kind": STUDENT}, related_name="classes",
+                                      blank=True, verbose_name="Học sinh trong lớp")
+    rate = models.PositiveIntegerField("Học phí mỗi buổi (đồng)")
+    tutor_fee = models.PositiveIntegerField("Thù lao gia sư mỗi buổi (đồng)", null=True, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Enrollment(models.Model):
+    classroom = models.ForeignKey(Classroom, on_delete=models.PROTECT, related_name="enrollments")
+    student = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="enrollments")
+    joined_on = models.DateField()
+    left_on = models.DateField(null=True, blank=True)
+    rate = models.PositiveIntegerField("Học phí riêng mỗi buổi (đồng)", null=True, blank=True)
+
+    class Meta:
+        ordering = ["student__name", "-joined_on", "-pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["classroom", "student"], condition=models.Q(left_on__isnull=True),
+                                    name="unique_current_enrollment"),
+            models.CheckConstraint(condition=models.Q(left_on__gte=models.F("joined_on")) | models.Q(left_on__isnull=True),
+                                   name="enrollment_chronology"),
+        ]
+
+
+class ClassChange(models.Model):
+    classroom = models.ForeignKey(Classroom, on_delete=models.PROTECT, related_name="changes")
+    summary = models.TextField()
+    actor = models.ForeignKey(User, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class Lesson(models.Model):
+    classroom = models.ForeignKey(Classroom, on_delete=models.PROTECT, related_name="lessons", verbose_name="Lớp")
+    tutor = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="assigned_lessons")
+    date = models.DateField("Ngày học")
+    start = models.TimeField("Giờ bắt đầu")
+    end = models.TimeField("Giờ kết thúc")
+    topic = models.CharField("Nội dung buổi học", max_length=180, blank=True)
+    rate = models.PositiveIntegerField()
+    tutor_fee = models.PositiveIntegerField(null=True, blank=True)
+    version = models.PositiveIntegerField(default=0)
+    roll_started = models.BooleanField(default=False)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancelled_by = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True)
+    cancellation_reason = models.CharField(max_length=160, blank=True)
+
+    class Meta:
+        ordering = ["date", "start", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(end__gt=models.F("start")), name="lesson_positive_duration"),
+            models.UniqueConstraint(fields=["classroom", "date", "start"], condition=models.Q(cancelled_at__isnull=True),
+                                    name="unique_scheduled_class_start"),
+        ]
+
+
+class Attendance(models.Model):
+    PENDING, PRESENT, EXCUSED, ABSENT = "", "present", "excused", "absent"
+    CHOICES = [(PENDING, "Chưa điểm danh"), (PRESENT, "Có mặt"), (EXCUSED, "Vắng có phép"),
+               (ABSENT, "Vắng không phép")]
+    BILLABLE = (PRESENT, ABSENT)
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="marks")
+    student = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="marks")
+    status = models.CharField(max_length=10, choices=CHOICES, blank=True)
+    rate = models.PositiveIntegerField(null=True, blank=True)
+    note = models.CharField("Ghi chú điểm danh", max_length=160, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["lesson", "student"], name="unique_lesson_student")]
+
+
+class Payment(models.Model):
+    COLLECTION, REFUND = "collection", "refund"
+    KINDS = [(COLLECTION, "Thu học phí"), (REFUND, "Hoàn học phí")]
+    student = models.ForeignKey(Person, on_delete=models.PROTECT, verbose_name="Học sinh")
+    classroom = models.ForeignKey(Classroom, on_delete=models.PROTECT, verbose_name="Lớp")
+    month = models.DateField("Tháng học phí")
+    amount = models.PositiveIntegerField("Số tiền thu (đồng)")
+    kind = models.CharField(max_length=10, choices=KINDS, default=COLLECTION)
+    date = models.DateField("Ngày thu")
+    note = models.CharField("Ghi chú", max_length=160, blank=True)
+    reference = models.UUIDField(unique=True)
+    collector = models.ForeignKey(User, on_delete=models.PROTECT)
+
+    @property
+    def signed_amount(self):
+        return -self.amount if self.kind == self.REFUND else self.amount
+
+
+class BillingMonth(models.Model):
+    month = models.DateField(primary_key=True)
+    closed_at = models.DateTimeField(auto_now_add=True)
+    closed_by = models.ForeignKey(User, on_delete=models.PROTECT)
+
+
+class BillingAdjustment(models.Model):
+    period = models.ForeignKey(BillingMonth, on_delete=models.PROTECT)
+    student = models.ForeignKey(Person, on_delete=models.PROTECT)
+    classroom = models.ForeignKey(Classroom, on_delete=models.PROTECT)
+    amount = models.IntegerField()
+    reason = models.CharField(max_length=160)
+    reference = models.UUIDField(unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(User, on_delete=models.PROTECT)
+
+
+class TutorPayout(models.Model):
+    period = models.ForeignKey(BillingMonth, on_delete=models.PROTECT)
+    tutor = models.ForeignKey(Person, on_delete=models.PROTECT)
+    amount = models.PositiveIntegerField()
+    date = models.DateField()
+    note = models.CharField(max_length=160, blank=True)
+    reference = models.UUIDField(unique=True)
+    recorded_by = models.ForeignKey(User, on_delete=models.PROTECT)
+
+
+class Announcement(models.Model):
+    title = models.CharField("Tiêu đề", max_length=120)
+    content = models.TextField("Nội dung", max_length=2000)
+    link = models.URLField("Đường dẫn", blank=True)
+    author = models.ForeignKey(User, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class OJAccount(models.Model):
+    student = models.OneToOneField(Person, on_delete=models.CASCADE, related_name="oj_account")
+    profile_id = models.PositiveBigIntegerField(unique=True)
+    username = models.CharField(max_length=150)
+
+
+class LessonContest(models.Model):
+    class Category(models.TextChoices):
+        CLASSWORK = "classwork", "Trên lớp"
+        HOMEWORK = "homework", "Bài tập về nhà"
+        OTHER = "other", "Khác"
+
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="oj_contests")
+    category = models.CharField(max_length=10, choices=Category.choices, default=Category.CLASSWORK)
+    contest_id = models.PositiveBigIntegerField()
+    key = models.SlugField(max_length=20)
+    name = models.CharField(max_length=100)
+    visible = models.BooleanField(default=False)
+    # Keys are OJ profile IDs in this lesson's roster at the time of the last sync.
+    scores = models.JSONField(default=dict)
+    problems = models.JSONField(default=list)
+    synced_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["lesson", "category", "key"], name="unique_lesson_category_contest_key"),
+            models.UniqueConstraint(fields=["lesson", "category", "contest_id"], name="unique_lesson_category_contest_id"),
+        ]
+
+class MonthlyFeedback(models.Model):
+    student = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="monthly_feedback")
+    author = models.ForeignKey(User, on_delete=models.PROTECT)
+    month = models.DateField()
+    achievement = models.CharField("Con đã làm được gì?", max_length=240, blank=True)
+    difficulty = models.CharField("Con còn vướng ở đâu?", max_length=240, blank=True)
+    next_step = models.CharField("Trước buổi tới, con cần làm gì?", max_length=240, blank=True)
+    tutor_note = models.TextField(blank=True)
+    ai_note = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["student", "author", "month"], name="monthly_feedback_author")]

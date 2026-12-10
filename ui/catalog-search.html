@@ -1,0 +1,58 @@
+<details class="sidebox gdg-catalog-filter" open>
+    <summary>
+        <svg class="gdg-icon" aria-hidden="true"><use href="{{ static('icons.svg') }}#search"></use></svg>
+        Bộ lọc bài tập
+    </summary>
+    <div class="sidebox-content">
+        <form action="{{ url('problem_list') }}" method="get">
+            <label for="catalog-search">Tên hoặc mã bài</label>
+            <input id="catalog-search" type="text" name="search" value="{{ search_query or '' }}">
+
+            {% for key, label, options, current in catalog_fields %}
+                <label for="catalog-{{ key }}">{{ label }}</label>
+                <select id="catalog-{{ key }}" name="{{ key }}">
+                    <option value="">Tất cả</option>
+                    {% for value, name in options %}
+                        <option value="{{ value }}"{% if current == value %} selected{% endif %}>
+                            {% if key == 'level' %}{{ value }} · {% endif %}{{ name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            {% endfor %}
+
+            <div class="gdg-point-range">
+                <div>
+                    <label for="catalog-point-min">Điểm từ</label>
+                    <input id="catalog-point-min" type="number" step="any" min="0" name="point_start"
+                           value="{{ catalog_point_start if catalog_point_start is not none else '' }}">
+                </div>
+                <div>
+                    <label for="catalog-point-max">Đến</label>
+                    <input id="catalog-point-max" type="number" step="any" min="0" name="point_end"
+                           value="{{ catalog_point_end if catalog_point_end is not none else '' }}">
+                </div>
+            </div>
+            <label class="gdg-filter-check">
+                <input type="checkbox" name="has_public_editorial" value="1"{% if has_public_editorial %} checked{% endif %}>
+                Có lời giải trên GDG OJ
+            </label>
+            {% if request.user.is_authenticated %}
+                <label class="gdg-filter-check">
+                    <input type="checkbox" name="hide_solved" value="1"{% if hide_solved %} checked{% endif %}>
+                    Ẩn bài đã giải
+                </label>
+            {% endif %}
+            {% if has_fts %}
+                <label class="gdg-filter-check">
+                    <input type="checkbox" name="full_text" value="1"{% if full_text %} checked{% endif %}>
+                    Tìm trong nội dung đề
+                </label>
+            {% endif %}
+            <div class="gdg-filter-actions">
+                <button class="button" type="submit">Lọc bài</button>
+                <button class="button" type="submit" formaction="{{ url('problem_random') }}">Bài ngẫu nhiên</button>
+                <a href="{{ url('problem_list') }}">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+</details>

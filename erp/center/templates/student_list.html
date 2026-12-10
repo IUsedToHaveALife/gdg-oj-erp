@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="heading heading-compact"><div><h1>{{ title }}</h1><p>Tổng số: {{ page.paginator.count }} học sinh</p></div>
+  {% if role == 'admin' %}<a class="button primary" href="/students/new/">{% include "icon.html" with icon="plus" %}Thêm học sinh</a>{% endif %}
+</header>
+<section class="panel management-list">
+  <form method="get" class="list-filter">
+    {% include "search_box.html" with search_label="Tìm học sinh theo tên hoặc liên lạc" %}
+    <select name="state" aria-label="Trạng thái" data-auto-filter>
+      <option value="">Tất cả trạng thái</option>
+      <option value="active"{% if state == "active" %} selected{% endif %}>Đang học</option>
+      <option value="paused"{% if state == "paused" %} selected{% endif %}>Tạm dừng</option>
+      <option value="left"{% if state == "left" %} selected{% endif %}>Đã nghỉ</option>
+    </select>
+    {% if role == 'admin' %}
+    <select name="fee" aria-label="Tình trạng học phí" data-auto-filter>
+      <option value="">Tất cả tình trạng HP</option>
+      <option value="due"{% if unpaid %} selected{% endif %}>Chưa nộp học phí</option>
+    </select>
+    {% endif %}
+  </form>
+  <div class="scroll portal-table" tabindex="0" aria-label="Danh sách học sinh">
+    <table>
+      <thead><tr><th scope="col">Họ tên</th><th scope="col">Liên lạc học sinh</th>{% if role == 'admin' %}<th scope="col">Liên lạc phụ huynh</th>{% endif %}<th scope="col">Trạng thái</th><th scope="col" class="cell-action">Hành động</th></tr></thead>
+      <tbody>{% for student in page %}
+        <tr>
+          <td><a class="table-title" href="/students/{{ student.pk }}/profile/">{{ student.name }}</a>
+            {% if student.school or student.grade %}<small class="table-secondary">{{ student.school }}{% if student.school and student.grade %} · {% endif %}{% if student.grade %}{{ student.get_grade_display }}{% endif %}</small>{% endif %}</td>
+          <td>{{ student.phone|default:"—" }}{% if student.email %}<small class="table-secondary">{{ student.email }}</small>{% endif %}</td>
+          {% if role == 'admin' %}
+          <td>{% for parent in student.parents.all %}<a href="/parents/{{ parent.pk }}/profile/">{{ parent.name }}</a>{% if parent.phone %}<small class="table-secondary">{{ parent.phone }}</small>{% endif %}{% empty %}—{% endfor %}</td>
+          {% endif %}
+          <td>{% if student.active_enrollments %}<span class="badge good">Đang học</span>{% elif student.current_enrollments %}<span class="badge warn">Tạm dừng</span>{% elif student.enrollment_count %}<span class="badge danger">Đã nghỉ</span>{% else %}<span class="badge">Chưa ghi danh</span>{% endif %}</td>
+          <td class="cell-action">{% if role != 'tutor' %}<a href="{% url 'practice_report' student.pk %}">Báo cáo học tập</a>{% endif %} <a class="icon-link" href="/students/{{ student.pk }}/profile/" aria-label="Chi tiết {{ student.name }}" title="Chi tiết">{% include "icon.html" with icon="document" %}</a>
+            {% if role == 'admin' %}<a class="icon-link" href="/students/{{ student.pk }}/" aria-label="Chỉnh sửa {{ student.name }}" title="Chỉnh sửa">{% include "icon.html" with icon="edit" %}</a>{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="{% if role == 'admin' %}5{% else %}4{% endif %}" class="empty">Không tìm thấy học sinh nào.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% include "pagination.html" %}
+</section>
+{% endblock %}

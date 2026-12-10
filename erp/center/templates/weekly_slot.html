@@ -1,0 +1,8 @@
+<div class="weekly-slot"{% if slot.DELETE.value %} hidden{% endif %}>
+  {{ slot.non_field_errors }}
+  {% for field in slot.visible_fields %}
+    {% if field.name == 'DELETE' %}<span hidden>{{ field }}</span>
+    {% else %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}
+  {% endfor %}
+  <button type="button" data-remove-slot aria-label="Xóa khung giờ" title="Xóa khung giờ">{% include "icon.html" with icon="close" %}</button>
+</div>

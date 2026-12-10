@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="heading class-heading">
+  <div>
+    <div class="toolbar"><h1>{{ classroom.name }}</h1>{% if role == 'admin' %}<a class="button button-sm" href="/classes/{{ classroom.pk }}/edit/#id_name">{% include "icon.html" with icon="edit" %}Đổi tên</a>{% endif %}</div>
+    <p>Gia sư phụ trách: <strong>{{ classroom.tutor.name }}</strong><span class="class-divider">|</span>
+      Học phí/buổi: <strong>{{ rate }}</strong>{% if classroom.end_date %}<span class="class-divider">|</span>Kết thúc: {{ classroom.end_date|date:"d/m/Y" }}{% endif %}</p>
+  </div>
+  {% if role == 'admin' %}
+  <details class="export-actions"><summary class="button">{% include "icon.html" with icon="sheet" %}Xuất Báo Cáo</summary>
+    <div><a href="?export=roster&amp;state=all">Danh sách học sinh</a><a href="?export=sessions">Lịch sử buổi học</a></div>
+  </details>
+  {% endif %}
+</header>
+{% if tab != 'overview' %}
+<nav class="tabs" aria-label="Thông tin lớp">
+  <a href="?tab=overview">Tổng quan</a>
+  <a href="?tab=students"{% if tab == 'students' %} aria-current="page"{% endif %}>Học sinh</a>
+  <a href="?tab=sessions"{% if tab == 'sessions' %} aria-current="page"{% endif %}>Buổi học</a>
+  {% if role == 'admin' %}<a href="?tab=history"{% if tab == 'history' %} aria-current="page"{% endif %}>Lịch sử thay đổi</a>{% endif %}
+</nav>
+{% endif %}
+{% if tab == 'overview' %}
+  {% if role == 'admin' %}
+  <section class="panel reference-card class-adjustment">
+    <div class="reference-card-header">
+      <h2>{% include "icon.html" with icon="alert" %} Điều Chỉnh Lớp Học</h2>
+      <p>Đổi gia sư hoặc cập nhật định mức học phí và thù lao. Các thay đổi được ghi vào lịch sử lớp.</p>
+    </div>
+    <div class="class-actions-grid">
+      <div class="class-action adjust-tutor"><h3>Đổi Gia Sư Dạy Lớp</h3><p>Gia sư hiện tại: <strong>{{ classroom.tutor.name }}</strong></p>
+        <a class="button" href="/classes/{{ classroom.pk }}/edit/#id_tutor">Chọn Gia Sư Mới...</a></div>
+      <div class="class-action adjust-fee"><h3>Điều Chỉnh Học Phí và Thù Lao</h3><p>Thù lao hiện tại: <strong>{{ tutor_fee }}</strong></p>
+        <a class="button" href="/classes/{{ classroom.pk }}/edit/#id_rate">Thay Đổi Định Mức...</a></div>
+    </div>
+    <div class="class-settings">
+      <p><strong>Lưu ý khi sửa đổi</strong></p>
+      <p>Gia sư, đơn giá và danh sách đã ghi nhận ở các buổi học được giữ trong lịch sử.</p>
+      <form method="post" action="/classes/{{ classroom.pk }}/state/" class="tools">
+        {% csrf_token %}
+        <label>Trạng thái lớp<select name="state">{% for code,label in class_states %}<option value="{{ code }}"{% if classroom.state == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <button type="submit">Cập nhật</button><a class="button" href="/classes/{{ classroom.pk }}/edit/">Sửa lớp</a>
+      </form>
+    </div>
+  </section>
+  {% if enrollment_form and schedule_form %}
+  <div class="class-actions-grid">
+    <section class="panel reference-card">
+      <div class="reference-card-header"><h2>Gán Học Sinh Vào Lớp</h2><p>Chọn học sinh và đặt học phí riêng nếu cần.</p></div>
+      <form method="post" action="/classes/{{ classroom.pk }}/enroll/">
+        {% csrf_token %}
+        {% for field in enrollment_form %}<div class="field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
+        <div class="actions"><button type="submit" class="primary">{% include "icon.html" with icon="plus" %}Thêm Học Sinh</button></div>
+      </form>
+    </section>
+    <section class="panel reference-card">
+      <div class="reference-card-header"><h2>Quản Lý Lịch Học</h2><p>Tạo buổi lẻ hoặc lên lịch cố định theo tuần.</p></div>
+      <form method="post" action="/lessons/new/?classroom={{ classroom.pk }}">
+        {% csrf_token %}<input type="hidden" name="classroom" value="{{ classroom.pk }}">
+        <div class="class-schedule-fields">{% for field in schedule_form.visible_fields %}{% if field.name != 'classroom' %}<div>{{ field.label_tag }}{{ field }}</div>{% endif %}{% endfor %}</div>
+        <div class="actions lesson-actions">
+          <button type="submit" class="primary">{% include "icon.html" with icon="plus" %}Tạo Buổi Lẻ</button>
+          <a class="button" href="/lessons/bulk/?classroom={{ classroom.pk }}">Thêm Loạt Lịch Cố Định</a>
+        </div>
+      </form>
+    </section>
+  </div>
+  {% endif %}
+  {% endif %}
+  {% if role == 'tutor' and schedule_form %}
+  <section class="panel reference-card">
+    <div class="reference-card-header"><h2>Quản lý lịch học</h2></div>
+    <form method="post" action="/lessons/new/?classroom={{ classroom.pk }}">
+      {% csrf_token %}<input type="hidden" name="classroom" value="{{ classroom.pk }}">
+      <div class="class-schedule-fields">{% for field in schedule_form.visible_fields %}{% if field.name != 'classroom' %}<div>{{ field.label_tag }}{{ field }}</div>{% endif %}{% endfor %}</div>
+      <div class="actions"><button class="primary">Tạo buổi lẻ</button><a class="button" href="/lessons/bulk/?classroom={{ classroom.pk }}">Thêm lịch cố định</a></div>
+    </form>
+  </section>
+  {% endif %}
+  {% if classroom.description %}<section class="panel note-panel"><h2>Nội dung lớp học</h2><p>{{ classroom.description|linebreaksbr }}</p></section>{% endif %}
+{% endif %}
+{% if tab == 'overview' or tab == 'students' %}
+<section class="panel reference-card">
+  <div class="reference-card-header heading"><div><h2>Danh Sách Học Sinh</h2><p>{{ student_count }} học sinh đang học</p></div>
+    {% if role == 'admin' and classroom.state == 'active' %}<a class="button button-sm" href="/classes/{{ classroom.pk }}/enroll/">Ghi danh</a>{% endif %}</div>
+  {% if role == 'admin' %}
+  <form class="list-filter" method="get">
+    <input name="tab" type="hidden" value="students">
+    <select aria-label="Trạng thái ghi danh" name="state" data-auto-filter>
+      <option value="current"{% if roster_filter == 'current' %} selected{% endif %}>Đang học</option>
+      <option value="left"{% if roster_filter == 'left' %} selected{% endif %}>Đã nghỉ</option>
+      <option value="all"{% if roster_filter == 'all' %} selected{% endif %}>Tất cả</option>
+    </select>
+    <a class="button" href="?tab=students&amp;state={{ roster_filter|urlencode }}&amp;export=roster">Tải CSV</a>
+  </form>
+  <div class="scroll portal-table" tabindex="0" aria-label="Ghi danh học sinh"><table>
+    <thead><tr><th scope="col">Học Sinh</th><th scope="col">Ngày ghi danh</th><th scope="col">Học Phí / Buổi</th><th scope="col">Trạng Thái</th><th scope="col" class="cell-action">Hành động</th></tr></thead>
+    <tbody>{% for record in enrollments %}<tr>
+      <td><a class="table-title" href="/students/{{ record.student_id }}/profile/">{{ record.student.name }}</a></td><td>{{ record.joined_on|date:"d/m/Y" }}</td>
+      <td>{{ record.rate|default_if_none:"Theo lớp" }}</td>
+      <td>{% if record.left_on %}<span class="badge">Nghỉ từ {{ record.left_on|date:"d/m/Y" }}</span>{% else %}<span class="badge good">Đang học</span>{% endif %}</td>
+      <td class="cell-action">{% if not record.left_on %}<a class="button button-sm" href="/classes/{{ classroom.pk }}/enroll/{{ record.pk }}/">Sửa ghi danh</a>{% else %}—{% endif %}</td>
+    </tr>{% empty %}<tr><td class="empty" colspan="5">Chưa có ghi danh phù hợp.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}
+  <div class="scroll portal-table" tabindex="0" aria-label="Học sinh trong lớp"><table>
+    <thead><tr><th scope="col">Họ và tên</th><th scope="col">Mã hồ sơ</th><th scope="col">Trường và khối lớp</th></tr></thead>
+    <tbody>{% for student in students %}
+      <tr><td><a href="/students/{{ student.pk }}/profile/">{{ student.name }}</a></td><td>#{{ student.pk }}{% if role == "tutor" %}<small><a href="{% url 'feedback_edit' student.pk %}">Nhận xét tháng</a></small>{% endif %}</td>
+        <td>{{ student.school|default:"—" }}{% if student.grade %} · {{ student.get_grade_display }}{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="3" class="empty">Chưa có học sinh trong danh sách.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% endif %}
+{% if tab == 'overview' or tab == 'sessions' %}
+<section class="panel reference-card">
+  <div class="reference-card-header heading"><div><h2>Lịch Sử Buổi Học</h2><p>{{ session_count }} buổi học</p></div>
+    {% if role == 'admin' %}<a class="button button-sm" href="?tab=sessions&amp;export=sessions">Tải CSV</a>{% endif %}</div>
+  {% if role == 'admin' or role == 'tutor' %}<p class="inset"><a class="button" href="/classes/{{ classroom.pk }}/schedule/edit/">Cập nhật các buổi sắp học</a></p>{% endif %}
+  <div class="portal-table">{% include "session_table.html" %}</div>
+</section>
+{% endif %}
+{% if role == 'admin' and tab == 'overview' or role == 'admin' and tab == 'history' %}
+<section class="panel reference-card">
+  <div class="reference-card-header"><h2>Lịch Sử Thay Đổi</h2><p>Lịch sử cập nhật phân công, học phí, tên lớp và ghi danh.</p></div>
+  <div class="scroll portal-table" tabindex="0" aria-label="Lịch sử thay đổi lớp">
+    <table><thead><tr><th scope="col">Ngày giờ</th><th scope="col">Người thực hiện</th><th scope="col">Thay đổi</th></tr></thead>
+    <tbody>{% for change in changes %}<tr><td>{{ change.created_at|date:"d/m/Y H:i" }}</td><td>{{ change.actor.username }}</td><td>{{ change.summary|linebreaksbr }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="empty">Chưa có thay đổi nào được ghi lại.</td></tr>{% endfor %}</tbody></table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

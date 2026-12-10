@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f7ff">
+  <title>{{ title|default:"Đăng nhập" }} · GDG ERP</title>
+  <link rel="icon" href="/assets/gdg-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/archivo.css">
+  <link rel="stylesheet" href="/assets/erp.css?v=10">
+  {% block page_styles %}{% endblock %}
+  <script src="/assets/portal.js?v=3"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Đến nội dung</a>
+  <nav class="portal-nav" aria-label="Điều hướng chính">
+    <div id="nav-container" class="nav-pill">
+      {% if user.is_authenticated %}
+      <button type="button" class="nav-icon nav-mobile-button" aria-label="Mở menu" aria-expanded="false" aria-controls="mobile-navigation" data-menu>
+        {% include "icon.html" with icon="menu" %}
+      </button>
+      {% endif %}
+      <a href="/" class="portal-brand" aria-label="GDG ERP"><img src="/assets/gdg-mark.svg" alt=""><span>GDG ERP</span></a>
+      {% if user.is_authenticated %}{% include "navigation.html" with list_class="desktop-navigation" %}{% endif %}
+      <div class="user-links">
+        <button type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="Chuyển đổi sáng/tối" data-theme-switch>
+          <span>{% include "icon.html" with icon="sun" icon_class="theme-sun" %}{% include "icon.html" with icon="moon" icon_class="theme-moon" %}</span>
+        </button>
+        {% if user.is_authenticated %}
+          <div class="nav-account">
+            {% if role == "admin" %}
+            <a href="/accounts/" title="Phân quyền" class="nav-user">
+            {% elif role == "tutor" %}
+            <a href="/profile/" title="Hồ sơ của tôi" class="nav-user">
+            {% else %}
+            <span class="nav-user">
+            {% endif %}
+              <span class="nav-avatar">{{ user.username|slice:":2"|upper }}</span><span class="nav-username">{{ user.first_name|default:user.username }}</span>
+            {% if role == "admin" or role == "tutor" %}</a>{% else %}</span>{% endif %}
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+              <button type="submit" class="nav-icon nav-logout" aria-label="Đăng xuất" title="Đăng xuất">{% include "icon.html" with icon="logout" %}</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% if user.is_authenticated %}
+    <div id="mobile-navigation" class="mobile-navigation" hidden>{% include "navigation.html" with list_class="mobile-menu-list" mobile=True %}</div>
+    {% endif %}
+  </nav>
+  <main id="main" class="{% if user.is_authenticated %}workspace animate-slide-up{% else %}entry{% endif %}" tabindex="-1">
+    {% if messages %}
+    <div aria-live="polite" class="messages">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if not user.is_authenticated %}<footer class="portal-footer">GDG ERP · Hệ thống Quản lý Gia sư</footer>{% endif %}
+</body>
+</html>

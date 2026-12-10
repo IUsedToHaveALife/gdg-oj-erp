@@ -1,0 +1,67 @@
+{% load report_numbers %}
+<section id="gia-su" class="panel practice-card" aria-labelledby="tutor-heading">
+  <h2 id="tutor-heading">Gia sư của con</h2>
+  {% for tutor in tutors %}
+  <article class="report-tutor-card" aria-label="Hồ sơ {{ tutor.name }}">
+    <header class="report-tutor-heading">
+      {% include "tutor_avatar.html" with avatar_class="report-avatar" %}
+      <div><h3>{{ tutor.name }}</h3><p class="report-tutor-classes">{{ tutor.report_classes|join:" · " }}</p></div>
+    </header>
+    <details class="practice-info"><summary>Học vấn và thành tích</summary>
+    <div class="report-tutor-education">
+      {% if tutor.school %}<p><span>THPT</span>{{ tutor.school }}</p>{% endif %}
+      {% if tutor.university %}<p><span>Học vấn</span>{{ tutor.university }}</p>{% endif %}
+      {% if not tutor.school and not tutor.university %}<p>Thông tin học vấn đang được cập nhật.</p>{% endif %}
+    </div>
+    {% if tutor.report_achievements %}
+    <div class="report-tutor-achievements"><h4>Thành tích cá nhân</h4>
+      <ul>{% for achievement in tutor.report_achievements %}<li>{{ achievement }}</li>{% endfor %}</ul>
+    </div>{% endif %}
+    </details>
+    {% if tutor.phone or tutor.email %}<dl class="report-tutor-contact">
+      {% if tutor.phone %}<div><dt>Điện thoại</dt><dd>{{ tutor.phone }}</dd></div>{% endif %}
+      {% if tutor.email %}<div><dt>Email</dt><dd>{{ tutor.email }}</dd></div>{% endif %}
+    </dl>{% endif %}
+  </article>
+  {% empty %}<p class="practice-message">Chưa có gia sư được phân công.</p>{% endfor %}
+</section>
+<section id="hoc-phi" class="panel practice-card" aria-labelledby="fees-heading">
+  <h2 id="fees-heading">Học phí</h2>
+  {% if fees.closed %}<p class="practice-summary">Còn phải đóng cho các kỳ đã chốt <strong>{{ fees.due|report_money }}</strong>.</p>
+  {% if fees.credit %}<p>Số dư các kỳ đã chốt <strong>{{ fees.credit|report_money }}</strong>.</p>{% endif %}
+  {% else %}<p>Chưa có kỳ học phí đã chốt.</p>{% endif %}
+  {% if fees.pending %}<p>Có khoản tạm tính đang chờ chốt.</p>{% endif %}
+  <details class="practice-info"><summary>Chi tiết học phí theo kỳ và lớp</summary>
+  <dl class="fee-overview">
+    <div><dt>Học phí đã chốt</dt><dd>{{ fees.total|report_money }}</dd></div>
+    <div><dt>Đã đóng cho kỳ chốt</dt><dd>{{ fees.paid|report_money }}</dd></div>
+    <div class="fee-due"><dt>Còn phải đóng</dt><dd>{{ fees.due|report_money }}</dd></div>
+    <div><dt>Dư / cần hoàn</dt><dd>{{ fees.credit|report_money }}</dd></div>
+  </dl>
+  <h3 class="fee-section-heading">Các kỳ đã chốt</h3>
+  {% if fees.closed %}
+  <div class="scroll" tabindex="0" aria-label="Đối soát các kỳ đã chốt">
+    <table class="fee-ledger"><thead><tr><th scope="col">Kỳ / lớp</th><th scope="col">Đã chốt</th><th scope="col">Đã đóng</th><th scope="col">Còn phải đóng / Dư</th></tr></thead>
+      <tbody>{% for row in fees.closed %}<tr>
+        <td><strong>{{ row.month|date:"m/Y" }}</strong><small>{{ row.classroom }}</small></td>
+        <td>{{ row.total|report_money }}</td><td>{{ row.paid|report_money }}</td>
+        <td>{% if row.credit %}<span class="badge good">Dư {{ row.credit|report_money }}</span>{% elif row.due %}<span class="badge warn">Còn {{ row.due|report_money }}</span>{% else %}<span class="badge good">Đã đủ</span>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}<p class="practice-message">Chưa có kỳ học phí đã chốt.</p>{% endif %}
+  <h3 class="fee-section-heading">Tạm tính · Chưa chốt</h3>
+  {% for row in fees.pending %}
+    <article class="fee-pending">
+      <header><div><h4>Tháng {{ row.month|date:"m/Y" }}</h4><p>{{ row.classroom }}</p></div><span class="badge">{{ row.count }} buổi tính phí</span></header>
+      <dl><div><dt>Tạm tính</dt><dd>{{ row.total|report_money }}</dd></div>
+        <div><dt>Đã đóng</dt><dd>{{ row.paid|report_money }}</dd></div>
+        <div><dt>{% if row.credit %}Dư tạm tính{% else %}Chênh lệch tạm tính{% endif %}</dt><dd>{% if row.credit %}{{ row.credit|report_money }}{% else %}{{ row.due|report_money }}{% endif %}</dd></div></dl>
+    </article>
+  {% empty %}<p class="practice-message">Chưa có khoản tạm tính từ các buổi đã diễn ra.</p>{% endfor %}
+  <details class="practice-info"><summary>Cách tính học phí</summary>
+    <p>Số đã đóng được trừ các khoản hoàn lại. Học phí tính theo đơn giá từng buổi có mặt hoặc vắng không phép, cộng các điều chỉnh đã ghi nhận. Buổi vắng có phép được miễn phí.</p>
+    <p>Số còn phải đóng và số dư được cộng riêng theo từng kỳ, từng lớp. Khoản tạm tính sẽ được xác nhận khi chốt kỳ.</p>
+  </details>
+  </details>
+</section>

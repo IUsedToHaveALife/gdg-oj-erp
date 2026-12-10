@@ -1,0 +1,9 @@
+<div class="list-pagination">
+  <p>Hiển thị {{ page|length }} trên tổng {{ page.paginator.count }} kết quả (Trang {{ page.number }} / {{ page.paginator.num_pages }})</p>
+  <nav class="toolbar" aria-label="Phân trang">
+    {% if page.has_previous %}<a class="button button-sm" href="{% querystring page=page.previous_page_number %}">Trước</a>
+    {% else %}<button type="button" class="button-sm" disabled>Trước</button>{% endif %}
+    {% if page.has_next %}<a class="button button-sm" href="{% querystring page=page.next_page_number %}">Sau</a>
+    {% else %}<button type="button" class="button-sm" disabled>Sau</button>{% endif %}
+  </nav>
+</div>

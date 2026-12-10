@@ -1,0 +1,24 @@
+{% if not request.in_contest %}
+    {% set meta = problem.gdg_metadata %}
+    {% if meta %}
+        <ul class="gdg-problem-labels">
+            {% if meta.level %}
+                <li><a href="{{ url('problem_list') }}?level={{ meta.level }}">Mức {{ meta.level }} · {{ meta.get_level_display() }}</a></li>
+            {% endif %}
+            {% if meta.difficulty %}
+                <li><a href="{{ url('problem_list') }}?difficulty={{ meta.difficulty }}">{% if catalog_detail %}Độ khó · {% endif %}{{ meta.get_difficulty_display() }}</a></li>
+            {% endif %}
+            {% for tag in meta.tags.all() %}
+                <li><a href="{{ url('problem_list') }}?tag={{ tag.code }}" title="{{ tag.label }}">
+                    {{ tag.label if catalog_detail else tag.code }}
+                </a></li>
+            {% endfor %}
+        </ul>
+        {% if catalog_detail and meta.source_url %}
+            <p class="gdg-problem-source">
+                Nguồn <a href="{{ meta.source_url }}">CSATOJ</a>
+                {% if meta.source_note %}<br>{{ meta.source_note }}{% endif %}
+            </p>
+        {% endif %}
+    {% endif %}
+{% endif %}

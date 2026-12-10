@@ -1,0 +1,17 @@
+test_cases:
+- {in: 01.in, out: 01.out, points: 0}
+- points: 20
+  batched:
+  - {in: 02.in, out: 02.out}
+  - {in: 03.in, out: 03.out}
+  - {in: 04.in, out: 04.out}
+- points: 30
+  batched:
+  - {in: 05.in, out: 05.out}
+  - {in: 06.in, out: 06.out}
+  - {in: 07.in, out: 07.out}
+- points: 50
+  batched:
+  - {in: 08.in, out: 08.out}
+  - {in: 09.in, out: 09.out}
+  - {in: 10.in, out: 10.out}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{% url 'rollcall' lesson.pk %}">← Buổi học</a>
+<header class="heading"><div><h1>Contest và điểm OJ</h1><p>{{ lesson.classroom.name }} · {{ lesson.date|date:"d/m/Y" }} · {{ lesson.start|time:"H:i" }}</p></div></header>
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+{% for group in groups %}
+<section aria-labelledby="section-{{ group.code }}">
+<h2 id="section-{{ group.code }}">{{ group.label }}</h2>
+{% for link,rows in group.contests %}
+<div class="panel">
+  <div class="panel-head"><div><h3><a href="{{ oj_url }}/contest/{{ link.key }}">{{ link.name }}</a></h3>
+    <small>Đồng bộ lúc {{ link.synced_at|date:"H:i:s · d/m/Y" }}</small></div>
+    {% if not lesson.cancelled_at %}<form method="post">{% csrf_token %}<input type="hidden" name="previous" value="{{ link.pk }}"><div class="actions"><button name="action" value="sync">Đồng bộ ngay</button><button class="danger-button" name="action" value="remove">Gỡ contest</button></div></form>{% endif %}
+  </div>
+  {% if not link.visible %}<p class="notice">OJ chưa công bố bảng điểm của contest này.</p>{% endif %}
+  <div class="scroll" tabindex="0" aria-label="Bảng điểm {{ link.name }}"><table>
+    <thead><tr><th scope="col">Học sinh</th><th scope="col">Tài khoản OJ</th><th scope="col">Điểm contest</th>{% for name in link.problems %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for student,account,score,cells in rows %}<tr><td><a href="{% url 'person_profile' 'students' student.pk %}">{{ student.name }}</a></td>
+      <td>{{ account.username|default:"—" }}</td><td>{{ score }}</td>{% for cell in cells %}<td>{{ cell }}</td>{% empty %}{% for name in link.problems %}<td>—</td>{% endfor %}{% endfor %}</tr>
+    {% empty %}<tr><td colspan="{{ link.problems|length|add:3 }}" class="empty">Buổi học chưa có học sinh.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% empty %}
+{% if lesson.cancelled_at %}<p class="empty">Chưa gắn contest.</p>{% endif %}
+{% endfor %}
+{% if not lesson.cancelled_at %}
+<form method="post" class="panel form-card" aria-label="Gắn contest · {{ group.label }}">
+  {% csrf_token %}<input type="hidden" name="category" value="{{ group.code }}">
+  <div class="field">{{ group.form.key.label_tag }}{{ group.form.key }}<small id="{{ group.form.key.auto_id }}_helptext">{{ group.form.key.help_text }}</small>{{ group.form.key.errors }}</div>
+  <div class="actions"><button class="primary" name="action" value="attach">Gắn contest</button></div>
+</form>
+{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="sr-only">Trang chủ</h1>
+<div class="portal-kpis">
+  {% for label,value,path,icon,tone in cards %}
+  <a href="{{ path }}" class="kpi-card tone-{{ tone }}">
+    <span class="kpi-icon">{% include "icon.html" with icon=icon %}</span>
+    <span class="kpi-label">{{ label }}</span>
+    <strong>{{ value }}</strong>
+    {% if role == 'admin' and icon == 'wallet' %}<span class="kpi-caption">Các lần thu, hoàn và đính chính từ khi nâng cấp sổ thu tiền.</span>{% endif %}
+    {% if role == 'admin' and icon == 'card' and value %}<span class="kpi-call">→ Xem ngay</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+<div class="portal-dashboard-grid{% if not internal %} single-column{% endif %}">
+  <section class="dashboard-panel portal-calendar" aria-label="Lịch dạy">
+    <header class="calendar-toolbar">
+      <div class="toolbar">
+        <a class="button calendar-control" href="?day={{ previous_week|date:'Y-m-d' }}{% if not show_all %}&amp;mine=1{% endif %}" aria-label="Tuần trước">{% include "icon.html" with icon="left" %}</a>
+        <h2>{% include "icon.html" with icon="calendar" %} {{ selected_day|date:"m/Y" }}</h2>
+        <a class="button calendar-control" href="?day={{ next_week|date:'Y-m-d' }}{% if not show_all %}&amp;mine=1{% endif %}" aria-label="Tuần sau">{% include "icon.html" with icon="right" %}</a>
+      </div>
+      <div class="toolbar">
+        {% if role == "admin" %}
+        <a class="calendar-all" href="?day={{ selected_day|date:'Y-m-d' }}{% if show_all %}&amp;mine=1{% endif %}">
+          <span class="calendar-toggle{% if show_all %} is-on{% endif %}" aria-hidden="true"></span>
+          <span>Lịch tất cả</span><span class="sr-only">{% if show_all %} (đang chọn){% else %} (đang tắt){% endif %}</span>
+        </a>
+        {% endif %}
+        <a class="calendar-control calendar-today-link" href="?day={{ today|date:'Y-m-d' }}{% if not show_all %}&amp;mine=1{% endif %}" aria-label="Về hôm nay" title="Về hôm nay">{% include "icon.html" with icon="clock" %}</a>
+      </div>
+    </header>
+    <nav class="calendar-dates" aria-label="Chọn ngày trong tuần">
+      {% for label,day in week %}
+      <a href="?day={{ day|date:'Y-m-d' }}{% if not show_all %}&amp;mine=1{% endif %}"{% if day == selected_day %} aria-current="date"{% endif %}><span>{{ label }}</span><time datetime="{{ day|date:'Y-m-d' }}">{{ day|date:"d" }}</time></a>
+      {% endfor %}
+    </nav>
+    <div class="calendar-content">
+      {% for lesson in scheduled %}
+      <a href="/attendance/{{ lesson.pk }}/" class="calendar-session">
+        <div class="calendar-time"><b>{{ lesson.start|time:"H:i" }}</b><span>|</span><b>{{ lesson.end|time:"H:i" }}</b></div>
+        <div class="calendar-session-copy">
+          <h3>{{ lesson.classroom.name }}</h3><p>Gia sư: {{ lesson.tutor.name }}</p>
+          <div class="calendar-session-meta">
+            {% if lesson.classroom.teaching_format %}<span>{% include "icon.html" with icon="video" %}{{ lesson.classroom.teaching_format }}</span>{% endif %}
+            <span class="calendar-status"><i{% if lesson.roster_size and lesson.marked == lesson.roster_size %} class="complete"{% endif %}></i>
+            {% if lesson.roster_size and lesson.marked == lesson.roster_size %}Đã hoàn thành{% elif lesson.date > today or lesson.date == today and lesson.start > now %}Sắp diễn ra{% else %}Cần điểm danh{% endif %}</span>
+          </div>
+        </div>
+        <span class="calendar-session-arrow">{% include "icon.html" with icon="right" %}</span>
+      </a>
+      {% empty %}
+      <div class="calendar-no-sessions">{% include "icon.html" with icon="clock" %}<p>Không có ca dạy nào trong ngày này</p></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% if internal %}<section class="dashboard-panel announcements">
+    <div class="announcements-header"><h2>Thông báo</h2>{% if role == "admin" %}<a class="button primary button-sm" href="/announcements/new/">{% include "icon.html" with icon="plus" %}Tạo mới</a>{% endif %}</div>
+    {% for item in announcements %}
+      <details class="announcement"><summary>{{ item.title }}{% include "icon.html" with icon="right" %}</summary><p>{{ item.content|linebreaksbr }}</p>
+        {% if item.link %}<a href="{{ item.link }}" rel="noopener noreferrer" target="_blank">Mở đường dẫn</a>{% endif %}
+        <time>{{ item.created_at|date:"d/m/Y" }}</time>
+      </details>
+    {% empty %}<p class="empty-announcements">Chưa có thông báo nào</p>{% endfor %}
+  </section>{% endif %}
+</div>
+{% endblock %}

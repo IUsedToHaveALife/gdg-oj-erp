@@ -1,0 +1,17 @@
+<ul class="{{ list_class }}">
+  {% for path,label,icon,tone,active,children in menu %}
+  <li class="nav-entry">
+    <a href="{{ path }}" class="nav-link tone-{{ tone }}"{% if active %} aria-current="page"{% endif %}>
+      {% include "icon.html" with icon=icon %}{{ label }}
+    </a>
+    {% if children %}
+    <ul class="nav-children">
+      {% for href,child in children %}<li><a href="{{ href }}"{% if request.path == href %} aria-current="page"{% endif %}>{{ child }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </li>
+  {% endfor %}
+  {% if role == 'admin' and mobile %}
+  <li class="nav-entry"><a href="/accounts/" class="nav-link tone-blue">{% include "icon.html" with icon="settings" %}Phân quyền</a></li>
+  {% endif %}
+</ul>

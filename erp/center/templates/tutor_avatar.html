@@ -1,0 +1,5 @@
+{% if tutor.avatar %}
+<img class="tutor-avatar {{ avatar_class }}" src="{% url 'tutor_avatar' tutor.pk %}" alt="" width="80" height="80">
+{% else %}
+<span class="tutor-avatar avatar-placeholder {{ avatar_class }}" aria-hidden="true">{% include "icon.html" with icon="graduation" %}</span>
+{% endif %}

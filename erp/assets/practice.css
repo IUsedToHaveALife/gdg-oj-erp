@@ -1,0 +1,128 @@
+.practice-report { max-width: 860px; margin: 0 auto; }
+.practice-student { margin-top: 12px; padding: 18px 24px; display: grid; gap: 14px; }
+.practice-student h1 { font-size: clamp(21px, 3vw, 29px); }
+.practice-student p, .practice-student small { color: var(--muted-foreground); }
+.practice-class { border-top: 1px solid var(--border); padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.practice-class small, .practice-class strong { display: block; }
+.practice-class strong { overflow-wrap: anywhere; }
+.practice-tenure { background: var(--primary); padding: 9px 14px; border-radius: 10px; color: var(--primary-foreground); flex-shrink: 0; }
+.practice-tenure small { color: inherit; }
+.practice-tenure strong { font-size: 20px; }
+.practice-range { order: 1; flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.practice-range label { display: grid !important; gap: 3px; }
+.practice-range input { max-width: 100%; }
+@media (max-width: 600px) {
+  .practice-student { grid-template-columns: 1fr; padding: 16px; }
+  .practice-class { grid-column: 1; }
+  .practice-controls .practice-period { flex-wrap: wrap; }
+  .practice-period label span { padding-inline: 8px; }
+}
+.practice-card { padding: clamp(16px, 4vw, 36px); }
+.practice-card h2 { font-size: clamp(20px, 3vw, 26px); }
+.practice-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 20px; }
+.practice-controls fieldset { display: flex; align-items: center; margin: 0; min-width: 0; border: 0; padding: 0; }
+.practice-period { background: var(--secondary); border-radius: 12px; }
+.practice-controls label { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin: 0; font-weight: 500; cursor: pointer; }
+.practice-period label input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.practice-period span { padding: 7px 12px; border-radius: 9px; margin: 3px; }
+.practice-period input:checked + span { background: var(--card); color: var(--primary); font-weight: 700; box-shadow: var(--panel-shadow); }
+.practice-period input:focus-visible + span { outline: 2px solid var(--ring); }
+.practice-options { flex-wrap: wrap; gap: 0 14px; }
+.practice-options label { gap: 6px; }
+.practice-options input { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); }
+.practice-dates, .practice-tick, .practice-legend, .practice-info { color: var(--muted-foreground); }
+.practice-dates, .practice-tick { font-size: 13px; }
+.practice-summary { margin: 5px 0 12px; font-size: clamp(18px, 3vw, 23px); line-height: 1.4; }
+.practice-summary strong { color: var(--success); }
+.practice-plot { overflow-x: auto; }
+.practice-bars { margin: 0; padding: 0; display: flex; list-style: none; }
+.practice-bars li { flex: 1 0 36px; text-align: center; }
+.practice-track { height: 146px; padding-top: 22px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border-bottom: 1px solid var(--input); }
+.practice-count { font-size: 12px; font-weight: 650; line-height: 21px; }
+.practice-bar { flex-shrink: 0; display: flex; align-items: flex-end; overflow: hidden; width: min(60%, 44px); border-radius: 5px 5px 0 0; background: var(--input); }
+.practice-bar i { width: 100%; background: var(--success); }
+.practice-tick { display: block; padding-top: 7px; white-space: nowrap; }
+.practice-legend, .practice-legend span { display: flex; align-items: center; gap: 7px; }
+.practice-legend { margin-top: 18px; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
+.practice-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--success); }
+.practice-legend span + span i { background: var(--input); }
+.practice-info { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 5px; font-size: 13px; }
+.practice-info summary { cursor: pointer; padding: 12px 0; }
+.practice-info p + p { margin-top: 6px; }
+.practice-message { margin: 12px 0; color: var(--muted-foreground); }
+.feedback-summary { min-width: 0; overflow-wrap: anywhere; }
+.feedback-summary h2 { font-size: 18px; }
+.feedback-author, .feedback-summary .practice-dates { margin: 8px 0; font-size: 14px; color: var(--muted-foreground); }
+.feedback-lines { margin: 6px 0; }
+.feedback-lines > div { display: grid; grid-template-columns: minmax(155px, 31%) 1fr; gap: 12px; padding: 8px 0; }
+.feedback-lines > div + div { border-top: 1px solid var(--border); }
+.feedback-lines dt { font-weight: 650; }
+.feedback-lines dd { margin: 0; }
+.feedback-summary .tutor-note { color: var(--foreground); }
+@media (max-width: 600px) {
+  .feedback-lines > div { grid-template-columns: 1fr; gap: 3px; }
+}
+.report-attendance, .attendance-rows tr { scroll-margin-top: 86px; }
+.attendance-head, .attendance-head form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.attendance-head { justify-content: space-between; }
+.attendance-head label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.attendance-head input { width: auto; }
+.attendance-counts { display: flex; gap: clamp(16px,4vw,36px); margin: 18px 0; }
+.attendance-counts div { display: flex; flex-direction: column-reverse; }
+.attendance-counts dd { font-size: 22px; font-weight: 700; }
+.attendance-counts dt, .attendance-rows small { color: var(--muted-foreground); font-size: 13px; }
+.attendance-rows small, .report-calendar a, .report-calendar small { display: block; }
+.attendance-rows tr:target { background: var(--secondary); }
+.report-calendar { table-layout: fixed; margin-top: 14px; }
+.report-calendar th, .report-calendar td { padding: 5px 2px; text-align: center; }
+.report-calendar td { vertical-align: top; height: 52px; font-size: 13px; font-weight: 400; }
+.report-calendar .has-lesson { background: var(--secondary); font-weight: 650; }
+.report-calendar a { padding: 4px 0; font-size: 12px; }
+.report-calendar .cancelled { color: var(--muted-foreground); }
+.report-tutor { margin-top: 16px; table-layout: fixed; }
+.report-tutor th { width: 36%; font-weight: 500; }
+.report-tutor caption { text-align: left; padding: 10px 0; font-weight: 650; }
+.fee-totals { flex-wrap: wrap; }
+.fee-totals dd { font-size: clamp(17px, 2.5vw, 22px); }
+.fee-overview { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 20px 0 26px; }
+.fee-overview > div { padding: 15px 12px; border: 1px solid var(--input); border-radius: 18px; background: color-mix(in srgb,var(--secondary) 45%,var(--card)); }
+.fee-overview dt { color: var(--muted-foreground); font-size: 12px; min-height: 34px; }
+.fee-overview dd { font-size: 18px; font-weight: 700; margin-top: 5px; }
+.fee-overview .fee-due dd { color: var(--primary); }
+.fee-section-heading { margin-top: 26px; margin-bottom: 12px; font-size: 16px; }
+.fee-ledger small { display: block; color: var(--muted-foreground); margin-top: 4px; }
+.fee-ledger td { min-width: 110px; }
+.fee-ledger td:first-child { min-width: 140px; }
+.fee-pending { border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-top: 12px; }
+.fee-pending header { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.fee-pending h4 { font-size: 14px; }
+.fee-pending header p { margin-top: 4px; color: var(--muted-foreground); font-size: 13px; }
+.fee-pending dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 18px; }
+.fee-pending dt { font-size: 12px; color: var(--muted-foreground); }
+.fee-pending dd { margin-top: 4px; font-weight: 650; }
+@media (max-width: 550px) {
+  .fee-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .fee-pending dl { grid-template-columns: 1fr; gap: 10px; }
+  .fee-pending dl > div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+}
+#gia-su, #hoc-phi { scroll-margin-top: 90px; }
+.report-tutor-card { margin-top: 18px; padding: clamp(16px,3vw,24px); border: 1px solid var(--input); border-radius: 20px; }
+.report-tutor-heading { display: flex; gap: 16px; align-items: center; }
+.report-tutor-heading > div { min-width: 0; }
+.report-tutor-heading h3 { font-size: 18px; line-height: 1.4; }
+.report-tutor-heading .report-avatar { width: 68px; height: 68px; border-radius: 18px; }
+.report-tutor-classes { margin-top: 5px; color: var(--primary); font-size: 13px; }
+.report-tutor-education { display: grid; gap: 10px; margin-top: 20px; }
+.report-tutor-education p { line-height: 1.6; }
+.report-tutor-education span { display: block; color: var(--muted-foreground); font-size: 12px; margin-bottom: 2px; }
+.report-tutor-achievements { margin-top: 20px; }
+.report-tutor-achievements h4 { font-size: 14px; }
+.report-tutor-achievements ul { margin: 9px 0 0; padding-left: 18px; }
+.report-tutor-achievements li { padding: 3px 0; line-height: 1.6; }
+.report-tutor-contact { display: flex; flex-wrap: wrap; gap: 12px 32px; border-top: 1px solid var(--border); margin-top: 20px; padding-top: 16px; }
+.report-tutor-contact dt { font-size: 12px; color: var(--muted-foreground); margin-bottom: 3px; }
+.report-tutor-contact dd { overflow-wrap: anywhere; }
+@media (max-width: 550px) {
+  .attendance-rows th, .attendance-rows td { padding: 8px 4px; }
+  .attendance-head label { flex-wrap: wrap; }
+}

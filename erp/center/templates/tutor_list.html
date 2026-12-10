@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="heading"><h1>{{ title }}</h1></header>
+<section class="panel reference-card">
+  <div class="reference-card-header"><h2>Thêm Gia Sư Mới (Cấp tài khoản)</h2></div>
+  <form method="post" action="/tutors/provision/" class="provision-form">
+    {% csrf_token %}{{ provision.non_field_errors }}
+    {% for field in provision %}<div class="field"><label for="{{ field.id_for_label }}" class="sr-only">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+    <button type="submit" class="primary">Tạo Tài Khoản</button>
+  </form>
+</section>
+<section class="panel reference-card">
+  <div class="reference-card-header"><h2>Danh Sách Gia Sư</h2></div>
+  <form method="get" action="/tutors/" class="list-filter">
+    {% include "search_box.html" with search_label="Tìm gia sư theo tên hoặc liên lạc" %}
+  </form>
+  <div class="portal-table tutor-directory">
+    <table role="table" aria-label="Danh sách gia sư">
+      <thead role="rowgroup"><tr role="row">
+        <th scope="col" class="tutor-identity">Gia sư</th>
+        <th scope="col" class="tutor-contact">Liên hệ</th>
+        <th scope="col" class="tutor-status">Trạng thái</th>
+        <th scope="col" class="cell-action">Hành động</th>
+      </tr></thead>
+    <tbody role="rowgroup">{% for tutor in tutors %}
+      <tr role="row">
+        <td role="cell" class="tutor-identity">
+          <div class="tutor-cell">
+            {% include "tutor_avatar.html" with avatar_class="list-avatar" %}
+            <div>
+              <a class="table-title" href="/tutors/{{ tutor.pk }}/profile/">{{ tutor.name }}</a>
+              {% if tutor.university %}<small class="table-secondary">{{ tutor.university }}</small>{% endif %}
+            </div>
+          </div>
+        </td>
+        <td role="cell" class="tutor-contact">
+          {% if tutor.email %}<span>{{ tutor.email }}</span>{% endif %}
+          {% if tutor.phone %}<span class="table-secondary">{{ tutor.phone }}</span>{% endif %}
+          {% if not tutor.email and not tutor.phone %}<span class="subtle">—</span>{% endif %}
+        </td>
+        <td role="cell" class="tutor-status">
+          {% if tutor.user and not tutor.user.is_active %}<span class="badge danger">Đã vô hiệu hóa</span>{% elif tutor.user %}<span class="badge good">Đang hoạt động</span>{% else %}<span class="badge">Chưa cấp tài khoản</span>{% endif %}
+        </td>
+        <td role="cell" class="cell-action">
+          <div class="tutor-actions">
+            <a class="button button-sm" href="/tutors/{{ tutor.pk }}/profile/">Chi tiết</a>
+            {% if tutor.user %}<a class="icon-link" href="/accounts/{{ tutor.user_id }}/" aria-label="Phân quyền {{ tutor.name }}">{% include "icon.html" with icon="settings" %}</a>{% endif %}
+          </div>
+        </td>
+      </tr>
+    {% empty %}<tr role="row"><td role="cell" colspan="4" class="empty">Chưa có dữ liệu.</td></tr>{% endfor %}</tbody></table>
+  </div>
+</section>
+{% endblock %}

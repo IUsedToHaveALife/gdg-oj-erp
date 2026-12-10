@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ back }}">Quay lại</a>
+<header class="heading"><h1>{{ title }}</h1></header>
+<form method="post" class="panel form-card" data-weekly-schedule>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field">{{ form.classroom.label_tag }}{{ form.classroom }}{{ form.classroom.errors }}</div>
+  <div class="weekly-dates">
+    <div>{{ form.date_from.label_tag }}{{ form.date_from }}{{ form.date_from.errors }}</div>
+    <div>{{ form.date_to.label_tag }}{{ form.date_to }}{{ form.date_to.errors }}</div>
+  </div>
+  <div class="field">{{ form.topic.label_tag }}{{ form.topic }}{{ form.topic.errors }}</div>
+  <div class="weekly-header"><h2>Cấu hình lịch tuần</h2><button type="button" data-add-slot>{% include "icon.html" with icon="plus" %}Thêm Khung Giờ</button></div>
+  {{ weekly.management_form }}{{ weekly.non_form_errors }}
+  <div data-weekly-slots>{% for slot in weekly %}{% include "weekly_slot.html" %}{% endfor %}</div>
+  <template data-weekly-template>{% include "weekly_slot.html" with slot=weekly.empty_form %}</template>
+  <div class="actions"><button type="submit" class="primary">Tạo Lịch Hàng Loạt</button><a href="{{ back }}">Hủy</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% if role == 'admin' %}
+<nav class="tabs" aria-label="Nghiệp vụ kế toán">
+  <a href="/accounting/?month={{ month }}"{% if request.path == '/accounting/' %} aria-current="page"{% endif %}>Tổng hợp</a>
+  <a href="/fees/?month={{ month }}"{% if request.path == '/fees/' %} aria-current="page"{% endif %}>Học phí</a>
+  <a href="/salary/?month={{ month }}"{% if request.path == '/salary/' %} aria-current="page"{% endif %}>Thù lao gia sư</a>
+</nav>
+{% endif %}

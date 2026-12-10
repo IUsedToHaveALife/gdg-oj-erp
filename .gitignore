@@ -1,0 +1,13 @@
+.local/
+.venv/
+.env
+.env.*
+__pycache__/
+*.sqlite3
+*.sqlite3-*
+*.sql
+*.key
+*.token
+*.passphrase
+data/problems/*/.build/
+data/problems/*/tests/

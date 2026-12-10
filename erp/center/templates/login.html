@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="portal-layout">
+  <section class="portal-hero animate-fade-in">
+    <div>
+      <p class="portal-brand-label">GDG ERP</p>
+      <h1>Quản lý <span>lớp học</span><br> &amp; <em>gia sư</em></h1>
+      <p>Lịch giảng dạy, điểm danh và học phí trong cùng một cổng thông tin.</p>
+      <div class="portal-actions">
+        <a href="#portal-card" class="button primary">Vào hệ thống {% include "icon.html" with icon="login" %}</a>
+      </div>
+    </div>
+    <div class="portal-hero-art"><img src="/assets/gdg.svg" alt="Google Developer Groups" width="3003" height="300"></div>
+  </section>
+  <section class="portal-card-column">
+    <div class="portal-card" id="portal-card">
+      <div class="portal-card-header">
+        <div class="portal-card-icon"><img src="/assets/gdg-mark.svg" alt="" width="34" height="20"></div>
+        <h2>Chào mừng trở lại</h2>
+        <p>Hệ thống Quản lý Gia sư · GDG ERP</p>
+      </div>
+      <form method="post" class="portal-form" aria-label="Đăng nhập hệ thống">
+        {% csrf_token %}
+        <div class="field">
+          <label for="id_username">Email / Tên đăng nhập</label>
+          <div class="portal-input with-icon">
+            {% include "icon.html" with icon="users" %}
+            <input id="id_username" name="username" autocomplete="username" maxlength="150" value="{{ form.username.value|default:'' }}" placeholder="Email hoặc tên đăng nhập" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="id_password">Mật khẩu</label>
+          <div class="portal-input password-input">
+            <input id="id_password" type="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+            <button type="button" data-password-toggle aria-label="Hiện mật khẩu" aria-pressed="false">{% include "icon.html" with icon="eye" %}</button>
+          </div>
+        </div>
+        {% if form.errors %}<p class="notice error" role="alert">Kiểm tra tên đăng nhập, mật khẩu hoặc trạng thái tài khoản.</p>{% endif %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="button primary portal-submit">{% include "icon.html" with icon="login" %}Đăng nhập hệ thống</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

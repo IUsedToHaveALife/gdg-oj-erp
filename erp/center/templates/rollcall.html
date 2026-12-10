@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="/attendance/">← Danh sách buổi học</a>
+<header class="heading">
+  <div><h1>{{ lesson.classroom.name }}</h1><p>{{ lesson.date|date:"d/m/Y" }} · {{ lesson.start|time:"H:i" }} – {{ lesson.end|time:"H:i" }} · {{ lesson.tutor.name }}{% if lesson.topic %} · {{ lesson.topic }}{% endif %}</p></div>
+  {% if can_manage and not closed and not lesson.cancelled_at %}<a class="button" href="/lessons/{{ lesson.pk }}/edit/">Sửa nội dung / lịch học</a>{% endif %}
+</header>
+{% if role == 'admin' or role == 'tutor' %}<section class="panel note-panel"><a href="{% url 'lesson_oj' lesson.pk %}">Contest và điểm OJ</a></section>{% endif %}
+<section class="panel">
+  <div class="panel-head"><h2>Điểm danh</h2><span>{{ marks|length }} học sinh</span></div>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  {% if lesson.cancelled_at %}<p class="notice">Đã hủy buổi học. {{ lesson.cancellation_reason }}</p>
+  {% elif closed %}<p class="notice">Kỳ học phí của buổi này đã chốt.</p>
+  {% elif not can_edit and role == 'admin' or not can_edit and role == 'tutor' %}<p class="notice">Có thể điểm danh từ ngày diễn ra buổi học.</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="version" value="{{ lesson.version }}">
+    {% for mark in marks %}
+    <div class="roll-row">
+      <div>
+        <strong>{{ mark.student }}</strong>
+        {% if role == 'admin' %}<small class="table-secondary">Đơn giá · {{ mark.rate|default_if_none:lesson.rate }} đ</small>{% endif %}
+      </div>
+      {% if can_edit %}
+      <label>Trạng thái
+        <select id="mark_{{ mark.pk }}" name="mark_{{ mark.pk }}" aria-label="Trạng thái của {{ mark.student.name }}">
+          {% for code,label in choices %}<option value="{{ code }}"{% if mark.status == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Ghi chú<input name="note_{{ mark.pk }}" value="{{ mark.note }}" maxlength="160"></label>
+      {% else %}
+      <div><span class="badge">{{ mark.get_status_display|default:"Chưa điểm danh" }}</span>
+      {% if role == 'admin' or role == 'tutor' %}<small class="table-secondary">{{ mark.note }}</small>{% endif %}</div>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p class="empty">Chưa có học sinh trong danh sách buổi này.</p>
+    {% if can_edit and role == 'admin' and not lesson.roll_started %}<div class="actions inset"><button type="submit" name="action" value="load_roster">Lấy danh sách lớp hiện tại</button></div>{% endif %}
+    {% endfor %}
+    {% if can_edit and marks %}<div class="actions inset"><button class="primary" type="submit">Lưu điểm danh</button></div>{% endif %}
+  </form>
+</section>
+{% if can_manage and not closed and not lesson.cancelled_at and not lesson.roll_started %}
+<details class="panel note-panel"><summary>Hủy buổi học</summary>
+  <form method="post" action="/attendance/{{ lesson.pk }}/cancel/" class="actions">
+    {% csrf_token %}<label>Lý do hủy<input name="reason" maxlength="160" required></label><button class="danger-button" type="submit">Xác nhận hủy buổi</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

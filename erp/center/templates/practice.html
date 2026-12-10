@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block page_styles %}<link rel="stylesheet" href="/assets/practice.css">{% endblock %}
+{% block content %}
+<div class="practice-report">
+  <a class="back" href="{% url 'person_profile' 'students' student.pk %}">← Hồ sơ học sinh</a>
+  <header class="panel practice-student">
+    <div><p>Báo cáo học tập</p><h1>{{ student.name }}</h1></div>
+    <section class="feedback-summary" aria-labelledby="feedback-title">
+      <h2 id="feedback-title">Nhận xét tháng {{ feedback_month|date:"m/Y" }}</h2>
+      {% if not has_summary %}
+        {% if not feedback %}<p>Gia sư chưa công bố nhận xét tháng này.</p>{% endif %}
+        {% if total and not partial %}
+          <p class="practice-dates">Theo bài luyện từ {{ first|date:"d/m/Y" }} đến {{ end|date:"d/m/Y" }}</p>
+        {% endif %}
+        <dl class="feedback-lines">
+          <div><dt>Con đã làm được gì?</dt><dd>{% if total and not partial %}Con làm đúng {{ solved }} trong {{ total }} bài đã thử.{% else %}Chưa đủ thông tin để nêu một kỹ năng cụ thể.{% endif %}</dd></div>
+          <div><dt>Con còn vướng ở đâu?</dt><dd>{% if total and not partial %}{% if unsolved %}Còn {{ unsolved }} bài con đã thử nhưng chưa đạt trọn điểm.{% else %}Các bài con đã thử đều đạt trọn điểm.{% endif %}{% else %}Chưa có đủ dữ liệu để xác định.{% endif %}</dd></div>
+          <div><dt>Gợi ý trước buổi tới</dt><dd>{% if total and not partial %}{% if unsolved %}Con chọn một bài chưa đạt trọn điểm, thử lại và ghi ra bước cần hỏi gia sư.{% else %}Con chọn một bài đã làm đúng và thử giải thích lại cách làm.{% endif %}{% else %}Con xem lại bài gần nhất và đánh dấu chỗ muốn hỏi gia sư.{% endif %}</dd></div>
+        </dl>
+      {% endif %}
+      {% for item in feedback %}
+        <article>
+          <h3 class="feedback-author">{{ item.author.person.name|default:"Trung tâm" }}</h3>
+          {% if item.achievement %}
+          <dl class="feedback-lines">
+            <div><dt>Con đã làm được gì?</dt><dd>{{ item.achievement }}</dd></div>
+            <div><dt>Con còn vướng ở đâu?</dt><dd>{{ item.difficulty }}</dd></div>
+            <div><dt>Trước buổi tới, con cần làm gì?</dt><dd>{{ item.next_step }}</dd></div>
+          </dl>
+          {% endif %}
+          {% if item.tutor_note %}{% if item.achievement %}<details class="practice-info"><summary>Nhận xét thêm</summary>{% endif %}
+            <p class="tutor-note">{{ item.tutor_note|linebreaksbr }}</p>
+          {% if item.achievement %}</details>{% endif %}{% endif %}
+          {% if item.ai_note %}<details class="practice-info"><summary>Nhận xét của AI</summary><p>{{ item.ai_note|linebreaksbr }}</p></details>{% endif %}
+        </article>
+      {% endfor %}
+      {% if role == 'admin' %}<a href="{% url 'feedback_edit' student.pk %}?month={{ feedback_month|date:'Y-m' }}">Viết nhận xét</a>{% endif %}
+    </section>
+    {% for class in classes %}
+    <div class="practice-class"><div><small>Lớp đang theo học</small><strong>{{ class.name }}</strong></div>
+      <div class="practice-tenure"><small>Đã theo học</small><strong>{{ class.days }} ngày</strong></div></div>
+    {% empty %}<p>Chưa ghi nhận lớp đang theo học.</p>{% endfor %}
+  </header>
+  <section class="panel practice-card" aria-labelledby="practice-title">
+    <h2 id="practice-title">Con luyện bài thế nào?</h2>
+    <form method="get" class="practice-controls" novalidate>
+      <input type="hidden" name="filters" value="1">
+      <input type="hidden" name="attendance_month" value="{{ attendance.month|date:'Y-m' }}">
+      <fieldset class="practice-period"><legend class="sr-only">Thời gian xem</legend>
+        {% for key,label in periods.items %}<label><input data-auto-filter type="radio" name="period" value="{{ key }}"{% if period == key %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+      </fieldset>
+      {% if period == "custom" %}
+      <div class="practice-range"><label>Từ ngày<input type="date" name="from" value="{{ from_date }}" max="{{ today|date:'Y-m-d' }}" required></label>
+        <label>Đến ngày<input type="date" name="to" value="{{ to_date }}" max="{{ today|date:'Y-m-d' }}" required></label>
+        <button class="primary" type="submit">Xem kết quả</button></div>
+      {% endif %}
+      <fieldset class="practice-options"><legend class="sr-only">Tính thêm vào biểu đồ</legend>
+        <label><input data-auto-filter type="checkbox" name="homework" value="1"{% if homework %} checked{% endif %}> Tính bài về nhà</label>
+        <label><input data-auto-filter type="checkbox" name="classwork" value="1"{% if classwork %} checked{% endif %}> Tính bài trên lớp</label>
+      </fieldset>
+      <noscript><button>Xem kết quả</button></noscript>
+    </form>
+    {% if message %}<p class="practice-message">{{ message }}</p>
+    {% else %}
+      <p class="practice-dates">{{ first|date:"d/m/Y" }} – {{ end|date:"d/m/Y" }}{% if weekly_columns %} · Theo tuần{% endif %}</p>
+      {% if total %}<p class="practice-summary">Con luyện <strong>{{ days }} ngày</strong>, làm đúng <strong>{{ solved }} trong {{ total }} bài đã thử</strong>.</p>
+      {% else %}<p class="practice-summary">Chưa ghi nhận bài luyện theo bộ lọc này.</p>{% endif %}
+      {% if homework_progress and homework %}<p>Bài về nhà được giao trong kỳ này: con đã làm đúng <strong>{{ homework_progress.0 }} trong {{ homework_progress.1 }} bài</strong> tính đến {{ end|date:"d/m" }}.</p>{% endif %}
+      {% if partial %}<p class="practice-message">Một số bộ bài của lớp chưa có dữ liệu lượt nộp để hiển thị.</p>{% endif %}
+      <div class="practice-plot" tabindex="0" role="region" aria-label="Biểu đồ số bài đúng trên số bài đã thử">
+        <ol class="practice-bars">{% for bar in bars %}
+          <li><span class="sr-only">{{ bar.date|date:"d/m/Y" }} · {% if bar.future %}Chưa đến{% else %}{{ bar.solved }} bài đúng trong {{ bar.total }} bài đã thử{% endif %}</span>
+            <div class="practice-track" aria-hidden="true">
+              <span class="practice-count">{% if bar.future %}–{% elif bar.total %}{{ bar.solved }}/{{ bar.total }}{% else %}0{% endif %}</span>
+              <span class="practice-bar" style="height:{{ bar.height }}%"><i style="height:{{ bar.green }}%"></i></span>
+            </div>
+            <span class="practice-tick" aria-hidden="true">{{ bar.label }}</span>
+          </li>
+        {% endfor %}</ol>
+      </div>
+      <div class="practice-legend"><span><i></i>Làm đúng</span><span><i></i>Đã thử, chưa đúng</span></div>
+      <details class="practice-info"><summary>Cách tính số bài</summary>
+        <p>Mỗi bài chỉ tính một lần trong từng cột và một lần trong tổng của kỳ xem. Bài làm đúng ở bất kỳ lượt nộp nào trong kỳ được tính là làm đúng.</p>
+        <p>Bài tự chọn làm ngoài giờ luôn được tính. Hai bộ lọc bổ sung bài trên lớp và bài về nhà. Bộ bài gia sư xếp vào mục “Khác” được để riêng.</p>
+      </details>
+    {% endif %}
+  </section>
+  {% include "report_attendance.html" %}
+  {% include "report_tutor_fees.html" %}
+</div>
+{% endblock %}

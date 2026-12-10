@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+{% if role == 'admin' or section == 'students' %}<a class="back" href="/{{ section }}/">← Danh sách {{ label|lower }}</a>{% endif %}
+<header class="heading"><div class="profile-heading">
+  {% if section == 'tutors' %}{% include "tutor_avatar.html" with tutor=profile avatar_class="profile-avatar" %}{% endif %}
+  <div><h1>{{ profile.name }}</h1><p>{{ label }} · Hồ sơ #{{ profile.pk }}</p></div>
+</div>
+  {% if section == 'students' and role != 'tutor' %}<a class="button" href="{% url 'practice_report' profile.pk %}">Báo cáo học tập</a>{% endif %}
+  {% if role == 'admin' %}<a class="button primary" href="/{{ section }}/{{ profile.pk }}/">Sửa hồ sơ</a>
+  {% elif section == 'tutors' %}<a class="button" href="/profile/edit/">Sửa hồ sơ</a>{% endif %}
+</header>
+{% if section == 'students' and role == 'tutor' or section == 'students' and role == 'admin' %}<p><a class="button" href="{% url 'feedback_edit' profile.pk %}">Viết nhận xét học tập</a></p>{% endif %}
+<section class="panel note-panel">
+  <h2>Thông tin hồ sơ</h2>
+  <dl class="facts">
+    <div><dt>Điện thoại</dt><dd>{{ profile.phone|default:"—" }}</dd></div>
+    <div><dt>Email</dt><dd>{{ profile.email|default:"—" }}</dd></div>
+    {% if section == 'students' %}
+    <div><dt>Tài khoản GDG OJ</dt><dd>{{ profile.oj_account.username|default:"Chưa liên kết" }}
+      {% if role == 'admin' %}<a href="{% url 'student_oj' profile.pk %}">Cập nhật liên kết</a>{% endif %}</dd></div>
+    {% if role != 'tutor' %}<div><dt>Ngày sinh</dt><dd>{{ profile.birth_date|date:"d/m/Y"|default:"—" }}</dd></div>{% endif %}
+    <div><dt>Trường đang học</dt><dd>{{ profile.school|default:"—" }}</dd></div>
+    <div><dt>Khối lớp</dt><dd>{{ profile.get_grade_display|default:"—" }}</dd></div>
+    {% elif section == 'tutors' %}
+    <div><dt>Trường THPT</dt><dd>{{ profile.school|default:"—" }}</dd></div>
+    <div><dt>Đại học và ngành học</dt><dd>{{ profile.university|default:"—" }}</dd></div>
+    {% endif %}
+  </dl>
+  {% if section == 'tutors' and profile.achievements %}<h2>Thành tích</h2><p>{{ profile.achievements|linebreaksbr }}</p>{% endif %}
+</section>
+{% if section == 'students' %}
+<section class="panel">
+  <div class="panel-head"><h2>Lịch sử ghi danh</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Lịch sử ghi danh"><table><thead><tr><th scope="col">Lớp</th><th scope="col">Từ ngày</th><th scope="col">Đến ngày</th></tr></thead>
+  <tbody>{% for item in enrollments %}<tr><td><a href="/classes/{{ item.classroom_id }}/">{{ item.classroom.name }}</a></td><td>{{ item.joined_on|date:"d/m/Y" }}</td><td>{{ item.left_on|date:"d/m/Y"|default:"Đang học" }}</td></tr>
+  {% empty %}<tr><td class="empty" colspan="3">Chưa có ghi danh trong phạm vi xem.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Điểm danh gần đây</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Điểm danh gần đây"><table><thead><tr><th scope="col">Ngày</th><th scope="col">Lớp</th><th scope="col">Trạng thái</th></tr></thead>
+  <tbody>{% for mark in marks %}<tr><td><a href="/attendance/{{ mark.lesson_id }}/">{{ mark.lesson.date|date:"d/m/Y" }}</a></td><td>{{ mark.lesson.classroom.name }}</td><td>{% if mark.lesson.cancelled_at %}Đã hủy{% else %}{{ mark.get_status_display }}{% endif %}</td></tr>
+  {% empty %}<tr><td class="empty" colspan="3">Chưa có buổi học.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% if role != 'tutor' %}
+<section class="panel">
+  <div class="panel-head"><h2>Giao dịch học phí gần đây</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Giao dịch học phí"><table><thead><tr><th scope="col">Ngày</th><th scope="col">Lớp</th><th scope="col">Loại</th><th scope="col">Số tiền (đồng)</th></tr></thead>
+  <tbody>{% for transaction in transactions %}<tr><td>{{ transaction.date|date:"d/m/Y" }}</td><td>{{ transaction.classroom.name }}</td><td>{{ transaction.get_kind_display }}</td><td>{{ transaction.signed_amount }}</td></tr>
+  {% empty %}<tr><td class="empty" colspan="4">Chưa có giao dịch.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+{% elif section == 'tutors' %}
+<section class="panel">
+  <div class="panel-head"><h2>Lớp giảng dạy</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Lớp giảng dạy"><table><thead><tr><th scope="col">Lớp</th><th scope="col">Phân công</th></tr></thead>
+  <tbody>{% for classroom in teaching %}<tr><td>{% if role == 'admin' or classroom.tutor_id == profile.pk %}<a href="/classes/{{ classroom.pk }}/">{{ classroom.name }}</a>{% else %}{{ classroom.name }}{% endif %}</td><td>{% if classroom.tutor_id == profile.pk %}Đang phụ trách{% else %}Đã phụ trách{% endif %}</td></tr>
+  {% empty %}<tr><td class="empty" colspan="2">Chưa có lớp phân công.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Lịch sử chi thù lao</h2><a href="/salary/">Đối soát theo tháng</a></div>
+  <div class="scroll" tabindex="0" aria-label="Lịch sử chi thù lao"><table><thead><tr><th scope="col">Kỳ</th><th scope="col">Ngày chi</th><th scope="col">Số tiền (đồng)</th></tr></thead>
+  <tbody>{% for payout in payouts %}<tr><td>{{ payout.period_id|date:"m/Y" }}</td><td>{{ payout.date|date:"d/m/Y" }}</td><td>{{ payout.amount }}</td></tr>
+  {% empty %}<tr><td class="empty" colspan="3">Chưa ghi nhận khoản chi.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% else %}
+<section class="panel">
+  <div class="panel-head"><h2>Học sinh liên kết</h2>{% if role == 'admin' %}<a class="button" href="/parents/{{ profile.pk }}/links/">Cập nhật liên kết</a>{% endif %}</div>
+  {% for student in children %}<a class="agenda" href="/students/{{ student.pk }}/profile/">{{ student.name }}</a>
+  {% empty %}<p class="empty">Chưa có học sinh liên kết.</p>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

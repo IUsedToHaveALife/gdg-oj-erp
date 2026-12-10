@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block body %}
+<div class="gdg-entry">
+  {% include "gdg-entry-hero.html" %}
+  <section class="gdg-card gdg-home-card" aria-labelledby="gdg-start-title">
+    <h2 id="gdg-start-title">Bắt đầu luyện tập</h2>
+    <ul>
+      {% for route, section, icon, title, description in [
+        ('problem_list', 'problems', 'book', 'Kho bài tập', 'Tìm bài theo chủ đề và độ khó.'),
+        ('contest_list', 'contests', 'calendar', 'Kỳ thi', 'Xem lịch thi và bảng xếp hạng.'),
+        ('all_submissions', 'submissions', 'document', 'Bài nộp', 'Theo dõi kết quả chấm bài.')
+      ] %}
+      <li><a href="{{ url(route) }}" class="gdg-home-link gdg-home-link--{{ section }}">
+        <span class="gdg-link-icon"><svg class="gdg-icon" aria-hidden="true"><use href="{{ static('icons.svg') }}#{{ icon }}"></use></svg></span>
+        <span><strong>{{ title }}</strong><small>{{ description }}</small></span>
+        <svg class="gdg-icon gdg-link-arrow" aria-hidden="true"><use href="{{ static('icons.svg') }}#right"></use></svg>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

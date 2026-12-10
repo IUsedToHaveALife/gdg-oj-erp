@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="heading">
+  <div><h1>Học phí</h1><p>Tính theo đơn giá lưu ở từng buổi có mặt hoặc vắng không phép.</p></div>
+  {% if period %}<span class="badge good">Kỳ đã chốt</span>{% else %}<span class="badge">Tạm tính</span>{% endif %}
+</header>
+{% include "finance_tabs.html" %}
+<section class="panel">
+  <form method="get" class="tools fee-tools">
+    <label>Tháng học phí<input type="month" name="month" required value="{{ month }}"></label>
+    <label>Tình trạng<select name="status"><option value="">Tất cả</option>
+      <option value="due"{% if state == 'due' %} selected{% endif %}>Còn phải thu</option>
+      <option value="paid"{% if state == 'paid' %} selected{% endif %}>Đã thu đủ</option>
+      <option value="credit"{% if state == 'credit' %} selected{% endif %}>Có số dư</option>
+    </select></label>
+    <div class="toolbar">
+      <button type="submit">Xem kỳ</button>
+      {% if role == 'admin' %}<a class="button" href="?month={{ month }}&amp;status={{ state|urlencode }}&amp;export=csv">Tải công nợ CSV</a>{% endif %}
+    </div>
+  </form>
+</section>
+<div class="metrics compact">
+  {% for label,amount in summary %}<div><span>{{ label }}</span><strong>{{ amount }}</strong></div>{% endfor %}
+</div>
+{% if role == 'admin' %}
+<section class="panel">
+  <div class="panel-head"><div><h2>Chốt kỳ học phí</h2>
+    {% if period %}<p>Đã chốt ngày {{ period.closed_at|date:"d/m/Y H:i" }} bởi {{ period.closed_by.username }}.</p>
+    {% elif close_reason %}<p>{{ close_reason }}</p>
+    {% else %}<p>Kiểm tra số phải thu và các buổi học trước khi xác nhận.</p>{% endif %}
+  </div>
+  {% if not period and preview %}
+    <details class="close-review">
+      <summary>Chốt kỳ</summary>
+      <form method="post" action="/fees/close/" class="payment">
+        {% csrf_token %}<input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="preview" value="{{ preview }}">
+        <label class="choice"><input type="checkbox" name="confirm" value="yes" required> Tôi đã đối soát kỳ học phí. Các buổi trong tháng sẽ được khóa.</label>
+        <button class="primary" type="submit">Xác nhận chốt kỳ</button>
+      </form>
+    </details>
+  {% endif %}
+  </div>
+</section>
+{% endif %}
+<section class="panel">
+  <div class="panel-head"><h2>Công nợ theo học sinh</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Học phí theo học sinh">
+    <table><thead><tr><th scope="col">Học sinh và lớp</th><th scope="col">Buổi tính phí</th><th scope="col">Phải thu</th><th scope="col">Đã thu</th><th scope="col">Còn thiếu / Dư</th>{% if role == 'admin' %}<th scope="col">Thao tác</th>{% endif %}</tr></thead>
+    <tbody>{% for r in rows %}
+      <tr>
+        <td>{{ r.student }}<small class="table-secondary">{{ r.classroom }}</small></td><td>{{ r.count }}</td><td class="amount">{{ r.total }}</td><td class="amount">{{ r.paid }}</td>
+        <td><span class="badge {% if r.credit %}good{% elif r.due %}warn{% endif %}">{% if r.credit %}Dư {% endif %}{{ r.balance }}</span></td>
+        {% if role == 'admin' %}<td>
+          {% if r.due %}<details><summary>Ghi thu</summary><form method="post" action="/fees/receive/" class="payment">
+            {% csrf_token %}
+            <input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="sid" value="{{ r.sid|stringformat:'d' }}"><input type="hidden" name="cid" value="{{ r.cid|stringformat:'d' }}"><input type="hidden" name="ref" value="{{ r.ref }}">
+            <label>Số tiền (đồng)<input name="amount" type="number" value="{{ r.limit|stringformat:'d' }}" max="{{ r.limit|stringformat:'d' }}" min="1" required></label>
+            <label>Ngày thu<input name="date" type="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></label>
+            <label>Ghi chú<input name="note" maxlength="160"></label><button class="primary" type="submit">Lưu khoản thu</button>
+          </form></details>{% elif not r.credit %}<span class="subtle">Đã thu đủ</span>{% endif %}
+          {% if r.refundable %}<details><summary>Ghi hoàn</summary><form method="post" action="/fees/refund/" class="payment">
+            {% csrf_token %}
+            <input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="sid" value="{{ r.sid|stringformat:'d' }}"><input type="hidden" name="cid" value="{{ r.cid|stringformat:'d' }}"><input type="hidden" name="ref" value="{{ r.refund_ref }}">
+            <label>Số tiền hoàn (đồng)<input type="number" name="amount" min="1" max="{{ r.refundable|stringformat:'d' }}" required></label>
+            <label>Ngày hoàn<input type="date" name="date" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" required></label>
+            <label>Lý do hoàn<input name="note" maxlength="160" required></label><button class="primary" type="submit">Lưu khoản hoàn</button>
+          </form></details>{% endif %}
+          {% if period %}<details><summary>Điều chỉnh</summary><form method="post" action="/fees/adjust/" class="payment">
+            {% csrf_token %}
+            <input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="sid" value="{{ r.sid|stringformat:'d' }}"><input type="hidden" name="cid" value="{{ r.cid|stringformat:'d' }}"><input type="hidden" name="ref" value="{{ r.adjustment_ref }}">
+            <label>Tăng hoặc giảm phải thu (đồng)<input type="number" name="amount" required></label>
+            <label>Lý do<input name="reason" maxlength="160" required></label><button class="primary" type="submit">Lưu điều chỉnh</button>
+          </form></details>{% endif %}
+        </td>{% endif %}
+      </tr>
+    {% empty %}<tr><td colspan="{% if role == 'admin' %}6{% else %}5{% endif %}" class="empty">Chưa có khoản học phí phù hợp trong tháng.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Lịch sử thu và hoàn trong kỳ</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Lịch sử thu">
+    <table><thead><tr><th scope="col">Ngày</th><th scope="col">Học sinh</th><th scope="col">Lớp</th><th scope="col">Giao dịch</th><th scope="col">Số tiền</th><th scope="col">Ghi chú</th></tr></thead>
+    <tbody>{% for day,student,cls,kind,amount,note in history %}
+      <tr><td>{{ day|date:"d/m/Y" }}</td><td>{{ student }}</td><td>{{ cls }}</td><td>{{ kind }}</td><td class="amount">{{ amount }}</td><td>{{ note|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="6" class="empty">Chưa ghi nhận giao dịch trong kỳ.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</section>
+{% if adjustments %}
+<section class="panel">
+  <div class="panel-head"><h2>Lịch sử điều chỉnh</h2></div>
+  <div class="scroll" tabindex="0" aria-label="Lịch sử điều chỉnh">
+    <table><thead><tr><th scope="col">Ngày ghi</th><th scope="col">Học sinh và lớp</th><th scope="col">Thay đổi (đồng)</th><th scope="col">Lý do</th><th scope="col">Người ghi</th></tr></thead>
+    <tbody>{% for item in adjustments %}<tr><td>{{ item.created_at|date:"d/m/Y H:i" }}</td><td>{{ item.student.name }}<small class="table-secondary">{{ item.classroom.name }}</small></td>
+      <td>{{ item.amount|stringformat:"+d" }}</td><td>{{ item.reason }}</td><td>{{ item.created_by.username }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

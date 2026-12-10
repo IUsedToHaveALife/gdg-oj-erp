@@ -1,0 +1,12 @@
+# subtask 1 : 20 diem : n <= 10
+gen 1 equal 1
+gen 10 alternate 2
+gen 8 random 3
+# subtask 2 : 30 diem : n <= 1000
+gen 1000 equal 4
+gen 999 last 5
+gen 1000 random 6
+# subtask 3 : 50 diem : n <= 100000
+gen 100000 alternate 7
+gen 100000 random 8
+gen 99999 last 9

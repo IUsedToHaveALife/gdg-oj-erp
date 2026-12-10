@@ -1,0 +1,205 @@
+{
+  "snapshot": "snapshot-2026-10-28-untagged-exams-cleanup",
+  "snapshot_finished_at": "2026-10-28T06:35:49.955Z",
+  "public_pool": 3528,
+  "matching_judge_packages": 2225,
+  "problems": 99,
+  "level_counts": {
+    "A": 16,
+    "B": 22,
+    "C": 24,
+    "D": 27,
+    "E": 8,
+    "F": 2
+  },
+  "point_counts": {
+    "800": 16,
+    "1000": 23,
+    "1200": 23,
+    "1500": 27,
+    "1800": 8,
+    "2000": 2
+  },
+  "type_counts": {
+    "Batch": 99
+  },
+  "tag_counts": {
+    "A01": {
+      "label": "A01 - Nhập môn: Môi trường và I/O",
+      "count": 3
+    },
+    "A02": {
+      "label": "A02 - Nhập môn: Kiểu dữ liệu, ép kiểu và toán tử",
+      "count": 3
+    },
+    "A03": {
+      "label": "A03 - Nhập môn: Cấu trúc rẽ nhánh",
+      "count": 3
+    },
+    "A04": {
+      "label": "A04 - Nhập môn: Cấu trúc lặp",
+      "count": 4
+    },
+    "A05": {
+      "label": "A05 - Nhập môn: Mảng 1 chiều - Cơ bản",
+      "count": 3
+    },
+    "A06": {
+      "label": "A06 - Nhập môn: Mảng 1 chiều - Thao tác",
+      "count": 4
+    },
+    "A07": {
+      "label": "A07 - Nhập môn: Mảng 2 chiều",
+      "count": 3
+    },
+    "A08": {
+      "label": "A08 - Nhập môn: Hàm",
+      "count": 3
+    },
+    "A09": {
+      "label": "A09\t- Nhập môn: Xâu ký tự cơ bản",
+      "count": 3
+    },
+    "B01": {
+      "label": "B01 - Cơ bản: Vét cạn",
+      "count": 4
+    },
+    "B02": {
+      "label": "B02 - Cơ bản: Mảng thống kê",
+      "count": 3
+    },
+    "B03": {
+      "label": "B03 - Cơ bản: Số chính phương",
+      "count": 3
+    },
+    "B04": {
+      "label": "B04 - Số học: Kiểm tra số nguyên tố và đếm ước",
+      "count": 4
+    },
+    "B05": {
+      "label": "B05 - Số học: Sàng nguyên tố Eratosthenes",
+      "count": 4
+    },
+    "B06": {
+      "label": "B06 - Số học: Thuật toán Euclid",
+      "count": 4
+    },
+    "B07": {
+      "label": "B07 - Số học: Phân tích thừa số nguyên tố",
+      "count": 5
+    },
+    "B08": {
+      "label": "B08 - Số học: Công thức Legendre",
+      "count": 3
+    },
+    "B09": {
+      "label": "B09 - Số học: Modulo, luỹ thừa nhanh, đổi hệ cơ số",
+      "count": 9
+    },
+    "B10": {
+      "label": "B10 - CTDL: Vector cơ bản",
+      "count": 4
+    },
+    "B11": {
+      "label": "B11 - CTDL: Pair, Struct cơ bản",
+      "count": 3
+    },
+    "B12": {
+      "label": "B12 - CTDL: Map cơ bản",
+      "count": 4
+    },
+    "B13": {
+      "label": "B13 - Sắp xếp: Thuật toán cơ bản & hàm sort()",
+      "count": 4
+    },
+    "B14": {
+      "label": "B14 - Chặt nhị phân: Vòng 1",
+      "count": 4
+    },
+    "B15": {
+      "label": "B15 - Xử lý xâu: Nâng cao",
+      "count": 3
+    },
+    "C01": {
+      "label": "C01 - Kỹ thuật mảng: Mảng cộng dồn",
+      "count": 4
+    },
+    "C02": {
+      "label": "C02 - Kỹ thuật mảng: Mảng hiệu",
+      "count": 3
+    },
+    "C03": {
+      "label": "C03 - Kỹ thuật mảng: Hai con trỏ",
+      "count": 3
+    },
+    "C04": {
+      "label": "C04 - Kỹ thuật mảng: Cửa sổ trượt",
+      "count": 4
+    },
+    "C05": {
+      "label": "C05 - Cấu trúc dữ liệu: Tuyến tính",
+      "count": 3
+    },
+    "C06": {
+      "label": "C06 - Cấu trúc dữ liệu: Cây & Băm",
+      "count": 6
+    },
+    "C07": {
+      "label": "C07 - Cấu trúc dữ liệu: Hàng đợi & Ngăn xếp",
+      "count": 3
+    },
+    "C08": {
+      "label": "C08 - Đệ quy & Chia để trị",
+      "count": 3
+    },
+    "C09": {
+      "label": "C09 - Quay lui: Sinh tổ hợp",
+      "count": 4
+    },
+    "C10": {
+      "label": "C10 - Quay lui: Mô hình",
+      "count": 6
+    },
+    "C11": {
+      "label": "C11 - Tham lam",
+      "count": 3
+    },
+    "C12": {
+      "label": "C12 - Chặt nhị phân: Vòng 2",
+      "count": 4
+    },
+    "C13": {
+      "label": "C13 - Xử lý xâu: Thuật toán Hashing",
+      "count": 3
+    },
+    "D01": {
+      "label": "D01\t- QHĐ: Nhập môn",
+      "count": 3
+    },
+    "D02": {
+      "label": "D02 - QHĐ: Trên lưới",
+      "count": 3
+    },
+    "D03": {
+      "label": "D03 - QHĐ: Cái túi",
+      "count": 3
+    },
+    "D04": {
+      "label": "D04 - QHĐ: Chia tập",
+      "count": 3
+    },
+    "D05": {
+      "label": "D05 - QHĐ: LIS",
+      "count": 3
+    },
+    "D06": {
+      "label": "D06 - QHĐ: LCS & Xâu",
+      "count": 3
+    },
+    "D07": {
+      "label": "D07 - QHĐ: Mở rộng",
+      "count": 7
+    }
+  },
+  "case_count": 1910
+}

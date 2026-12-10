@@ -1,0 +1,18 @@
+<div class="scroll" tabindex="0" aria-label="Danh sách buổi học">
+  <table>
+    <thead><tr><th scope="col">Buổi học</th><th scope="col">Lớp và gia sư</th><th scope="col">Nội dung</th><th scope="col">Điểm danh</th><th scope="col">Thao tác</th></tr></thead>
+    <tbody>
+    {% for lesson in sessions %}
+      <tr>
+        <td>{{ lesson.date|date:"d/m/Y" }}<small class="table-secondary">{{ lesson.start|time:"H:i" }} – {{ lesson.end|time:"H:i" }}</small></td>
+        <td>{{ lesson.classroom.name }}<small class="table-secondary">{{ lesson.tutor.name }}</small></td>
+        <td>{{ lesson.topic|default:"—" }}</td>
+        <td>{% if lesson.cancelled_at %}<span class="badge danger">Đã hủy</span>{% elif lesson.date > today %}<span class="badge">Sắp học</span>{% elif lesson.roster_size and lesson.marked == lesson.roster_size %}<span class="badge good">{{ lesson.marked }}/{{ lesson.roster_size }} đã điểm danh</span>{% else %}<span class="badge warn">{{ lesson.marked }}/{{ lesson.roster_size }} đã điểm danh</span>{% endif %}</td>
+        <td><a href="/attendance/{{ lesson.pk }}/">Mở buổi học</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="empty">Chưa có buổi học phù hợp.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,7 @@
+<div class="search-box">
+  <button type="submit" aria-label="Tìm kiếm" title="Tìm kiếm">
+    {% include "icon.html" with icon="search" %}
+  </button>
+  <input class="search-input" name="q" type="search" aria-label="{{ search_label|default:'Tìm theo tên, điện thoại hoặc email' }}"
+    placeholder="{{ search_placeholder|default:'Tìm theo tên, liên lạc...' }}" value="{{ q|default:'' }}">
+</div>

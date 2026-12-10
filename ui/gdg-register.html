@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title_row %}{% endblock %}
+{% block title_ruler %}{% endblock %}
+{% block body %}
+<div class="gdg-entry gdg-auth-entry">
+{% set gdg_auth = true %}
+{% include "gdg-entry-hero.html" %}
+<form class="gdg-card oj-signup" method="post" aria-labelledby="gdg-auth-title">
+  {% csrf_token %}
+  <header class="gdg-auth-header">
+    <img src="{{ static('gdg-mark.svg') }}" alt="" width="34" height="20">
+    <h1 id="gdg-auth-title">Tạo tài khoản</h1>
+    <p>Đăng ký để tham gia kỳ thi và lưu kết quả nộp bài.</p>
+  </header>
+  {{ form.non_field_errors() }}
+  {% for field in form %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}{{ field.errors }}
+    {% if field.name == 'username' %}<small>{{ field.help_text }}</small>{% endif %}
+    {% if field.name == 'password1' %}<small>Dùng ít nhất 8 ký tự.</small>{% endif %}
+  {% endfor %}
+  <button type="submit">Tạo tài khoản</button>
+  <a href="{{ url('auth_login') }}">Đã có tài khoản? Đăng nhập</a>
+</form>
+</div>
+{% endblock %}

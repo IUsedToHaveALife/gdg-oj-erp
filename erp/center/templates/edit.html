@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}<a class="back" href="{{ back }}">Quay lại danh sách</a><header class="heading"><h1>{{ title }}</h1>{% if bulk_url %}<a class="button" href="{{ bulk_url }}">Thêm Loạt Lịch Cố Định</a>{% endif %}</header>
+<form method="post" class="panel form-card"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>{% csrf_token %}{{ form.non_field_errors }}
+{% for f in form.hidden_fields %}{{ f }}{{ f.errors }}{% endfor %}
+{% for f in form.visible_fields %}<div class="field">{{ f.label_tag }}{% if f.name == 'avatar_upload' and form.instance.avatar %}
+  <img class="tutor-avatar avatar-preview" src="{% url 'tutor_avatar' form.instance.pk %}" alt="Ảnh đại diện hiện tại" width="80" height="80">
+{% endif %}{{ f }}{% if f.help_text %}<small id="{{ f.auto_id }}_helptext">{{ f.help_text }}</small>{% endif %}{{ f.errors }}</div>{% endfor %}
+<div class="actions"><button class="primary">Lưu thay đổi</button><a href="{{ back }}">Hủy</a></div></form>{% endblock %}

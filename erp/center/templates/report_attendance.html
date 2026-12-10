@@ -1,0 +1,36 @@
+<section id="diem-danh" class="panel practice-card report-attendance" aria-labelledby="attendance-heading">
+  <header class="attendance-head">
+    <h2 id="attendance-heading">Điểm danh và lịch học tháng {{ attendance.month|date:"m/Y" }}</h2>
+    <form method="get" action="#diem-danh">
+      {% for key,value in request.GET.items %}{% if key != 'attendance_month' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+      <label>Tháng xem <input type="month" name="attendance_month" value="{{ attendance.month|date:'Y-m' }}" required></label>
+      <button type="submit">Xem buổi học</button>
+    </form>
+  </header>
+  <dl class="attendance-counts">
+    <div><dt>Buổi theo lịch</dt><dd>{{ attendance.scheduled }}</dd></div>
+    <div><dt>Có mặt</dt><dd>{{ attendance.present }}</dd></div>
+    <div><dt>Vắng</dt><dd>{{ attendance.absent }}</dd></div>
+  </dl>
+  {% if next_lesson %}<p><strong>Buổi học tiếp theo</strong> · {{ next_lesson.date|date:"d/m/Y" }}, {{ next_lesson.start|time:"H:i" }} · {{ next_lesson.classroom.name }}{% if next_lesson.topic %} · {{ next_lesson.topic }}{% endif %}</p>{% endif %}
+  {% if attendance.sessions %}
+    {% if attendance.absent %}{% for s in attendance.sessions %}{% if s.tone == 'warn' and s.lesson.topic %}<p>Buổi con nghỉ ngày {{ s.lesson.date|date:"d/m" }} học chủ đề <strong>{{ s.lesson.topic }}</strong> ({{ s.lesson.classroom.name }}).</p>{% endif %}{% endfor %}{% endif %}
+    <details class="practice-info"><summary>Điểm danh từng buổi</summary>
+    <table class="attendance-rows" aria-label="Điểm danh từng buổi">
+      <thead><tr><th scope="col">Buổi học</th><th scope="col">Lớp học</th><th scope="col">Điểm danh</th></tr></thead>
+      <tbody>{% for s in attendance.sessions %}
+        <tr id="buoi-{{ s.lesson.pk }}"><td>{{ s.lesson.date|date:"d/m" }}<small>{{ s.lesson.start|time:"H:i" }}–{{ s.lesson.end|time:"H:i" }}</small></td>
+          <td>{{ s.lesson.classroom.name }}</td><td><span class="badge {{ s.tone }}">{{ s.label }}</span></td></tr>
+      {% endfor %}</tbody>
+    </table></details>
+  {% else %}<p class="practice-message">Con chưa có buổi học nào trong tháng này.</p>{% endif %}
+  <details class="practice-info"><summary id="schedule-heading">Lịch học tháng {{ attendance.month|date:"m/Y" }}</summary>
+  <table class="report-calendar" aria-labelledby="schedule-heading">
+    <thead><tr><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th>CN</th></tr></thead>
+    <tbody>{% for week in attendance.weeks %}<tr>{% for day,sessions in week %}
+      <td{% if sessions %} class="has-lesson"{% endif %}>{% if day %}<span>{{ day }}</span>
+        {% for s in sessions %}<a href="#buoi-{{ s.lesson.pk }}" aria-label="{{ day }}/{{ attendance.month|date:'m' }}, {{ s.lesson.start|time:'H:i' }}, {{ s.lesson.classroom.name }}, {{ s.label }}"{% if s.lesson.cancelled_at %} class="cancelled"{% endif %}>{{ s.lesson.start|time:"H:i" }}{% if s.lesson.cancelled_at %}<small>Đã hủy</small>{% endif %}</a>{% endfor %}
+      {% endif %}</td>
+    {% endfor %}</tr>{% endfor %}</tbody>
+  </table></details>
+</section>

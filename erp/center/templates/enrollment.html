@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="{{ back }}">← Danh sách học sinh</a>
+<header class="heading"><div><h1>{{ title }}</h1><p>{{ classroom.name }}</p></div></header>
+<form method="post" class="panel form-card">
+  {% csrf_token %}{{ form.non_field_errors }}
+  {% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+  <div class="actions"><button type="submit" class="primary">Lưu ghi danh</button><a href="{{ back }}">Hủy</a></div>
+</form>
+{% if enrollment %}
+<details class="panel note-panel"><summary>Kết thúc ghi danh</summary>
+  <p>Học sinh sẽ rời danh sách các buổi chưa điểm danh. Các buổi đã ghi nhận tiếp tục được lưu trong lịch sử.</p>
+  <form method="post" class="actions">{% csrf_token %}<button type="submit" class="danger-button" name="action" value="leave">Xác nhận kết thúc ghi danh</button></form>
+</details>
+{% endif %}
+{% endblock %}

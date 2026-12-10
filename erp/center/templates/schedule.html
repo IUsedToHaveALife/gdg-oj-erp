@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="heading">
+  <div><h1>{{ title }}</h1><p>{% if attendance %}Theo dõi các buổi đã học và lượt còn thiếu.{% else %}Xem lịch theo ngày, lớp hoặc tình trạng điểm danh.{% endif %}</p></div>
+  {% if role == 'admin' and not attendance or role == 'tutor' and not attendance %}<a class="button primary" href="/lessons/new/">Thêm buổi học</a>{% endif %}
+</header>
+<section class="panel">
+  <form method="get" class="tools">
+    <label>Ngày học<input name="date" type="date" value="{{ day }}"></label>
+    <label>Lớp học<select name="classroom"><option value="">Tất cả lớp</option>
+      {% for classroom in classes %}<option value="{{ classroom.pk }}"{% if classroom.pk|stringformat:"s" == classroom_id %} selected{% endif %}>{{ classroom.name }}</option>{% endfor %}
+    </select></label>
+    <label>Trạng thái<select name="status">
+      <option value="">Tất cả trạng thái</option>
+      <option value="pending"{% if state == 'pending' %} selected{% endif %}>Cần điểm danh</option>
+      <option value="complete"{% if state == 'complete' %} selected{% endif %}>Đã điểm danh đủ</option>
+      <option value="upcoming"{% if state == 'upcoming' %} selected{% endif %}>Sắp diễn ra</option>
+      <option value="cancelled"{% if state == 'cancelled' %} selected{% endif %}>Đã hủy</option>
+    </select></label>
+    <button type="submit">Lọc</button>
+    {% if day or classroom_id or state %}<a href="{{ request.path }}">Bỏ lọc</a>{% endif %}
+  </form>
+  {% include "session_table.html" %}
+</section>
+{% endblock %}
